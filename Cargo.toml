@@ -1,0 +1,31 @@
+[package]
+name = "ghost_resonance"
+version = "4.5.0"
+edition = "2021"
+
+[[bin]]
+name = "ghost"
+path = "src/main.rs"
+
+[[bin]]
+name = "autonomous"
+path = "src/autonomous.rs"
+
+[[bin]]
+name = "feeder"
+path = "src/feeder.rs"
+
+[[bin]]
+name = "feeder_conceptnet"
+path = "src/feeder_conceptnet.rs"
+
+[dependencies]
+num-complex = "0.4"
+ndarray = "0.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rand = "0.8"
+ort = { version = "2.0.0-rc.12", features = ["load-dynamic", "ndarray"] }
+tokenizers = "0.19"
+reqwest = { version = "0.12", features = ["blocking"] }
+chrono = "0.4"

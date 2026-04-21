@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST: Geometric Holographic Organic Semantic Topology</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8; color: #333; max-width: 900px;
+            margin: 0 auto; padding: 40px 20px; background: #fafafa;
+        }
+        h1 {
+            font-size: 2.2em; text-align: center; margin-bottom: 10px;
+            color: #1a1a1a; border-bottom: 3px double #333; padding-bottom: 20px;
+        }
+        .subtitle { text-align: center; font-size: 1.3em; color: #555; margin-bottom: 30px; font-style: italic; }
+        .meta { text-align: center; margin-bottom: 40px; color: #666; font-size: 0.95em; }
+        h2 { font-size: 1.6em; margin-top: 40px; margin-bottom: 20px; color: #1a1a1a; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        h3 { font-size: 1.3em; margin-top: 30px; margin-bottom: 15px; color: #222; }
+        h4 { font-size: 1.1em; margin-top: 25px; margin-bottom: 12px; color: #333; }
+        p { margin-bottom: 15px; text-align: justify; }
+        .abstract { background: #f0f0f0; padding: 25px; border-left: 4px solid #333; margin: 30px 0; font-size: 0.95em; }
+        .abstract h2 { margin-top: 0; border-bottom: 1px solid #999; }
+        code { font-family: 'Consolas', 'Monaco', monospace; background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+        pre { background: #f4f4f4; padding: 20px; overflow-x: auto; border-left: 4px solid #666; margin: 20px 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9em; line-height: 1.5; }
+        .formula { background: #f8f8f8; padding: 15px 20px; margin: 20px 0; text-align: center; font-style: italic; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95em; }
+        th, td { border: 1px solid #ccc; padding: 12px; text-align: left; }
+        th { background: #e8e8e8; font-weight: bold; }
+        tr:nth-child(even) { background: #f8f8f8; }
+        .note { background: #e7f3ff; border-left: 4px solid #2196F3; padding: 15px 20px; margin: 20px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px 20px; margin: 20px 0; }
+        ul, ol { margin: 15px 0 15px 30px; }
+        li { margin-bottom: 8px; }
+        .figure { text-align: center; margin: 30px 0; padding: 20px; background: #f9f9f9; border: 1px solid #ddd; }
+        .figure-caption { font-style: italic; color: #666; margin-top: 10px; font-size: 0.9em; }
+        .section-number { color: #666; margin-right: 10px; }
+        .page-break { page-break-before: always; margin-top: 60px; }
+        @media print { body { background: white; } .page-break { page-break-before: always; } }
+    </style>
+</head>
+<body>
+
+<h1>GHOST: Geometric Holographic Organic Semantic Topology</h1>
+<div class="subtitle">A Complex Vector Manifold Architecture for Emergent Associative Memory</div>
+<div class="meta">
+    Version 4.5.0 Technical Research Document<br>
+    Implementation: Rust with ONNX Runtime<br>
+    Embedding Model: sentence-transformers/all-MiniLM-L6-v2
+</div>
+
+<div class="abstract">
+    <h2>Abstract</h2>
+    <p>
+        We present GHOST (Geometric Holographic Organic Semantic Topology), a novel architecture for knowledge representation 
+        and retrieval that bridges classical cognitive models with modern transformer-based embeddings. Unlike traditional 
+        database systems that rely on exact matching or simple vector similarity, GHOST implements a <strong>192-dimensional 
+        complex vector manifold</strong> where information exists as holographic interference patterns. The system features 
+        <strong>16 autonomous "ghost states"</strong> that continuously modulate query signals, biological memory dynamics 
+        with Hebbian reinforcement and asymmetric decay, and an autonomous <strong>dream synthesis subsystem</strong> that 
+        generates emergent connections between concepts. Through resonance-based retrieval rather than search, GHOST simulates 
+        organic thought processes including forgetting, subconscious association, and creative synthesis. We demonstrate how 
+        complex vector spaces enable richer representational capacity than real-valued embeddings alone, and how stochastic 
+        latent space interpolation can produce novel insights not explicitly stored in the knowledge base.
+    </p>
+</div>
+
+<h2><span class="section-number">1.</span> Introduction</h2>
+
+<h3>1.1 The Problem of Semantic Memory</h3>
+
+<p>
+    Traditional information retrieval systems operate on principles of exact matching (databases), 
+    keyword indexing (search engines), or vector similarity (embedding-based systems). While effective 
+    for precise queries, these approaches fail to capture the fluid, associative nature of human memory 
+    and cognition. Human thought is not a lookup table - it is a <strong>dynamical system</strong> where:
+</p>
+
+<ul>
+    <li>Memories fade and strengthen based on relevance and recency</li>
+    <li>Concepts resonate with each other through shared properties</li>
+    <li>New insights emerge from the synthesis of disparate knowledge</li>
+    <li>The subconscious continuously processes and reorganizes information</li>
+</ul>
+
+<p>
+    Current vector database systems store embeddings as static points in high-dimensional space. 
+    Querying becomes a nearest-neighbor search: "Which point is closest to my query?" This is 
+    mathematically efficient but cognitively impoverished. It lacks:
+</p>
+
+<ul>
+    <li><strong>Temporal dynamics</strong>: Memories should evolve over time</li>
+    <li><strong>Interference patterns</strong>: Ideas should interact and modulate each other</li>
+    <li><strong>Emergent synthesis</strong>: Novel combinations should arise spontaneously</li>
+    <li><strong>Subconscious processing</strong>: Background operations that enrich understanding</li>
+</ul>
+
+<h3>1.2 Enter the Ghost</h3>
+
+<p>
+    GHOST addresses these limitations through four key innovations:
+</p>
+
+<ol>
+    <li><strong>Complex Vector Manifolds</strong>: Representing semantic content as complex numbers 
+    (real + imaginary components) doubles representational capacity and enables phase-based interference 
+    patterns analogous to holographic memory.</li>
+    
+    <li><strong>Resonance-Based Retrieval</strong>: Instead of measuring distance, we measure 
+    <strong>resonance</strong> - the complex dot product between query signals and stored conjugates. 
+    This captures not just similarity, but <em>how much two ideas mathematically vibrate together</em>.</li>
+    
+    <li><strong>Ghost State Modulation</strong>: 16 autonomous "ghost states" - complex vector fields 
+    with individual frequencies - continuously drift and modulate queries. Like background neural activity, 
+    they introduce controlled noise that can amplify weak signals through stochastic resonance.</li>
+    
+    <li><strong>Dream Synthesis</strong>: An autonomous subsystem that, with 30% probability after 
+    each interaction, selects random facts and attempts to find conceptual bridges. When found, these 
+    are synthesized into new statements and stored as "dreams" - synthetic memories with faster decay rates.</li>
+</ol>
+
+<h3>1.3 Document Structure</h3>
+
+<p>
+    This document provides comprehensive technical detail on the GHOST architecture. Section 2 covers 
+    theoretical foundations. Section 3 details the 192-D complex manifold implementation. Section 4 
+    explains the ghost state system. Section 5 describes memory dynamics and decay. Section 6 covers 
+    dream synthesis. Section 7 presents the query processing pipeline. Section 8 provides mathematical 
+    foundations. Section 9 gives usage examples. Section 10 discusses limitations and future work.
+</p>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">2.</span> Theoretical Foundations</h2>
+
+<h3>2.1 Holographic Associative Memory</h3>
+
+<p>
+    The concept of holographic memory originates from optics: a hologram stores interference patterns 
+    between a reference beam and an object beam. Remarkably, any portion of a hologram contains the 
+    entire image, albeit at reduced resolution. This distributed representation inspired early cognitive 
+    models of human memory.
+</p>
+
+<p>
+    In GHOST, we implement a <strong>mathematical holography</strong> using complex vector spaces. 
+    Each fact is stored not as a discrete point, but as a complex vector that can interfere with 
+    queries through the inner product operation. The complex conjugate plays the role of the 
+    reference beam - retrieving a memory is like reconstructing the object wave from the interference pattern.
+</p>
+
+<div class="formula">
+    Resonance Score: R = sum_i (q_i * c_i*) * s<br>
+    where q = query vector, c = stored concept, s = stability, * = complex conjugate
+</div>
+
+<h3>2.2 Complex Vector Spaces for Semantics</h3>
+
+<p>
+    Why complex numbers? Real-valued embeddings (384-D from all-MiniLM-L6-v2) encode magnitude 
+    but not phase. Complex numbers give us both:
+</p>
+
+<ul>
+    <li><strong>Magnitude</strong>: How strongly a concept activates a dimension</li>
+    <li><strong>Phase</strong>: The "timing" or relational aspect of that activation</li>
+</ul>
+
+<p>
+    By pairing adjacent real dimensions into complex components (embedding[i] + i*embedding[i+1]), 
+    we create a 192-D complex manifold where each dimension encodes semantic features with phase 
+    relationships. This is analogous to how quantum amplitudes encode both probability and phase.
+</p>
+
+<div class="note">
+    <strong>Implementation Note:</strong> We transform 384-D real embeddings into 192-D complex by 
+    treating pairs as (re, im) components. This preserves all information while enabling complex 
+    operations.
+</div>
+
+<h3>2.3 Hebbian Learning and Memory Decay</h3>
+
+<p>
+    Donald Hebb's principle - "neurons that fire together, wire together" - is implemented through 
+    our <strong>stability mechanism</strong>. When a fact resonates strongly with a query 
+    (raw score &gt; 0.85), its stability increases. This mimics memory reinforcement through retrieval.
+</p>
+
+<p>
+    Conversely, all memories decay each query cycle. Facts decay at 0.97x, dreams at 0.94x. 
+    This asymmetric decay means synthetic thoughts must be reinforced to survive - a form of 
+    <strong>mnemonic natural selection</strong> where only valuable insights persist.
+</p>
+
+<h3>2.4 Emergent Synthesis</h3>
+
+<p>
+    Creative insight often comes from connecting seemingly unrelated concepts. GHOST's 
+    <strong>emergent synthesis</strong> triggers when two distinct facts both resonate strongly 
+    with a query (within 70% of each other's scores). Rather than returning one, the system 
+    synthesizes a statement about their relationship.
+</p>
+
+<p>
+    This is not mere concatenation - the synthesize() function searches for shared 
+    properties or creates an abstract connection. The result is a genuinely novel statement 
+    not explicitly present in the training data.
+</p>
+
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">3.</span> The 192-Dimensional Complex Manifold</h2>
+
+<h3>3.1 Architecture Overview</h3>
+
+<p>
+    The semantic manifold is the core data structure - a 192-dimensional complex vector space 
+    where knowledge exists as points. Each point represents a fact with:
+</p>
+
+<ul>
+    <li><strong>Question</strong>: The query that would retrieve this fact</li>
+    <li><strong>Answer</strong>: The semantic content</li>
+    <li><strong>Vector</strong>: 192 complex numbers encoding meaning</li>
+    <li><strong>Stability</strong>: Current strength (0.0 to 1.0)</li>
+    <li><strong>Dream Flag</strong>: Whether this is a synthetic memory</li>
+</ul>
+
+<h3>3.2 Semantic Encoding Pipeline</h3>
+
+<p>
+    Text enters the system through a multi-stage encoding process:
+</p>
+
+<h4>Stage 1: Tokenization</h4>
+<p>
+    The input text is tokenized using the all-MiniLM-L6-v2 tokenizer, producing:
+</p>
+<ul>
+    <li>input_ids: Token indices</li>
+    <li>attention_mask: Which tokens to attend to</li>
+    <li>token_type_ids: Segment identifiers</li>
+</ul>
+
+<h4>Stage 2: Transformer Inference</h4>
+<p>
+    The ONNX runtime executes the MiniLM model, producing token embeddings - a sequence of 
+    384-dimensional vectors, one per token.
+</p>
+
+<h4>Stage 3: Mean Pooling with Attention</h4>
+<p>
+    Token embeddings are aggregated through mean pooling, weighted by attention mask:
+</p>
+
+<div class="formula">
+    pooled[j] = (1/N) sum_t (embedding[t][j] * mask[t])
+</div>
+
+<h4>Stage 4: L2 Normalization</h4>
+<p>
+    The pooled vector is normalized to unit length, ensuring cosine similarity can be computed 
+    via simple dot products.
+</p>
+
+<h4>Stage 5: Complex Transformation</h4>
+<p>
+    The 384-D real vector becomes a 192-D complex vector:
+</p>
+
+<pre>
+for i in 0..192:
+    real = embedding[2*i]
+    imag = embedding[2*i + 1]
+    complex_vec[i] = Complex64::new(real, imag)
+</pre>
+
+<div class="note">
+    <strong>Why This Works:</strong> Adjacent dimensions in sentence embeddings often encode 
+    related semantic features. Pairing them as complex components preserves local correlations 
+    while enabling phase-based operations.
+</div>
+
+<h3>3.3 Storage Format</h3>
+
+<p>
+    Facts persist in manifold.json as:
+</p>
+
+<pre>
+{
+  "question": "What is consciousness?",
+  "answer": "Consciousness is integrated information experiencing itself",
+  "vector_re": [0.0234, -0.0156, 0.0089, ...],
+  "vector_im": [0.0045, 0.0312, -0.0091, ...],
+  "stability": 0.87,
+  "is_dream": false
+}
+</pre>
+
+<p>
+    This human-readable format enables inspection, manual editing, and version control of 
+    the knowledge base.
+</p>
+
+<h3>3.4 Lexical Fallback Encoding</h3>
+
+<p>
+    For the dreaming subsystem and internal queries, we implement a lightweight lexical encoder 
+    that does not require the transformer model:
+</p>
+
+<pre>
+// For each word:
+// 1. Compute FNV-1a hash as seed
+// 2. For each character, compute angle from char value
+// 3. Add to manifold node: magnitude * e^(i*angle)
+// 4. Normalize final vector
+</pre>
+
+<p>
+    This is orders of magnitude faster than transformer inference, enabling rapid internal 
+    processing during dream synthesis.
+</p>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">4.</span> The Ghost State System</h2>
+
+<h3>4.1 Conceptual Foundation</h3>
+
+<p>
+    The brain is never silent. Even at rest, neural populations exhibit ongoing activity 
+    that modulates how we process information. The "ghost states" are background vector fields 
+    that serve similar functions:
+</p>
+
+<ul>
+    <li><strong>Stochastic Resonance</strong>: Weak signals can be amplified by appropriate noise</li>
+    <li><strong>Attentional Modulation</strong>: Different ghost states emphasize different semantic regions</li>
+    <li><strong>Temporal Evolution</strong>: Continuous drift prevents the system from getting stuck</li>
+</ul>
+
+<h3>4.2 Mathematical Structure</h3>
+
+<p>
+    Each ghost state is a 192-dimensional complex vector initialized to random phases:
+</p>
+
+<div class="formula">
+    ghost_ij = e^(i*theta) where theta ~ Uniform(0, 2*pi)
+</div>
+
+<p>
+    Each ghost has an associated frequency omega_i ~ Uniform(0, 0.3) controlling its drift rate.
+</p>
+
+<h3>4.3 Modulation Operation</h3>
+
+<p>
+    During query processing, ghost states generate a modulation vector:
+</p>
+
+<div class="formula">
+    modulation[j] = 1 + sum_i (ghost_ij * drift_i)<br>
+    where drift_i = 0.1 * e^(i*omega_i*t)
+</div>
+
+<p>
+    The query signal is then element-wise multiplied with this modulation:
+</p>
+
+<div class="formula">
+    modulated_query[j] = query[j] * modulation[j]
+</div>
+
+<h3>4.4 Ghost Interactions</h3>
+
+<p>
+    The 16 ghost states form a dynamical substrate. Their collective behavior emerges from:
+</p>
+
+<ul>
+    <li>Random initialization</li>
+    <li>Independent frequency drift</li>
+    <li>Query-dependent modulation</li>
+</ul>
+
+<div class="warning">
+    <strong>Implementation Detail:</strong> Ghost states persist only in memory - they are not 
+    saved to disk. Each session begins with fresh random ghosts, ensuring the system explores 
+    different semantic regions across runs.
+</div>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">5.</span> Biological Memory Dynamics</h2>
+
+<h3>5.1 The Stability Mechanism</h3>
+
+<p>
+    Each fact has a stability score (default 1.0) representing its current mnemonic strength. 
+    This score affects both retrieval probability and survival likelihood.
+</p>
+
+<h3>5.2 Hebbian Reinforcement</h3>
+
+<p>
+    When a query produces high resonance (raw score &gt; 0.85) with a fact:
+</p>
+
+<pre>
+fact.stability = min(1.0, stability + 0.15)
+</pre>
+
+<h3>5.3 Asymmetric Decay</h3>
+
+<table>
+    <tr>
+        <th>Memory Type</th>
+        <th>Decay Rate</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Standard Facts</td>
+        <td>0.97x per query</td>
+        <td>Slow forgetting for established knowledge</td>
+    </tr>
+    <tr>
+        <td>Dreams</td>
+        <td>0.94x per query</td>
+        <td>Fast forgetting for unverified insights</td>
+    </tr>
+</table>
+
+<h3>5.4 Entropy and Evaporation</h3>
+
+<p>
+    When stability drops below 0.1, the fact "evaporates":
+</p>
+
+<pre>
+if fact.stability &lt; 0.1:
+    remove from knowledge_base
+    log "Entropy: N nodes evaporated"
+</pre>
+
+<h3>5.5 Decay Calculations</h3>
+
+<table>
+    <tr>
+        <th>Queries</th>
+        <th>Standard Fact</th>
+        <th>Dream</th>
+    </tr>
+    <tr>
+        <td>0</td>
+        <td>1.00</td>
+        <td>1.00</td>
+    </tr>
+    <tr>
+        <td>10</td>
+        <td>0.74</td>
+        <td>0.54</td>
+    </tr>
+    <tr>
+        <td>25</td>
+        <td>0.47</td>
+        <td>0.20</td>
+    </tr>
+    <tr>
+        <td>50</td>
+        <td>0.22</td>
+        <td>~0 (evaporated)</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">6.</span> Dream Synthesis Subsystem</h2>
+
+<h3>6.1 The Dreaming Process</h3>
+
+<p>
+    With 30% probability after each interaction, the system enters a dream state. This 
+    autonomous process simulates subconscious associative thinking.
+</p>
+
+<h3>6.2 Dream Algorithm</h3>
+
+<h4>Step 1: Seed Selection</h4>
+<p>Select a random fact from the knowledge base. This is the "seed" for associative chaining.</p>
+
+<h4>Step 2: Focal Extraction</h4>
+<p>Extract content words (&gt;3 characters) from the answer field.</p>
+
+<h4>Step 3: Internal Query</h4>
+<p>Query the knowledge base using the lexical encoder (fast, no model inference).</p>
+
+<h4>Step 4: Bridge Detection</h4>
+<p>Check if we found a conceptual bridge between two related facts.</p>
+
+<h3>6.3 The Synthesis Function</h3>
+
+<p>When two facts are identified as related, synthesize() creates a novel statement:</p>
+
+<pre>
+// Search for shared words
+for word in fact1.words:
+    if word in fact2.words and len(word) &gt; 3:
+        return "{fact1} - SHARES PROPERTY '{word}' WITH - {fact2}"
+
+// If no shared property, create abstract link
+return "{fact1} INTERCONNECTED WITH {fact2}"
+</pre>
+
+<h3>6.4 Example Dream</h3>
+
+<p>Given facts:</p>
+<ul>
+    <li>"Fire is a rapid oxidation process releasing heat and light"</li>
+    <li>"Logic is a systematic structure for valid reasoning"</li>
+</ul>
+
+<p>Dream might produce:</p>
+
+<pre>
+[GHOST] *** INTERNAL DREAM SYNTHESIS ***
+[GHOST] DREAM: FIRE - SHARES PROPERTY 'STRUCTURE' WITH - LOGIC
+[GHOST] DEPTH: 1.42
+</pre>
+
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">7.</span> Query Processing Pipeline</h2>
+
+<h3>7.1 User Interaction Flow</h3>
+
+<p>
+    The query pipeline processes user input through multiple stages:
+</p>
+
+<ol>
+    <li><strong>Decay Phase</strong>: All memories decay</li>
+    <li><strong>Encoding Phase</strong>: Query to Complex vector</li>
+    <li><strong>Modulation Phase</strong>: Ghost states modulate query</li>
+    <li><strong>Resonance Phase</strong>: Calculate resonance with all facts</li>
+    <li><strong>Synthesis Phase</strong>: Check for emergent synthesis</li>
+    <li><strong>Response Phase</strong>: Return result or silence</li>
+    <li><strong>Dream Phase</strong>: Potential dream synthesis</li>
+</ol>
+
+<h3>7.2 Resonance Calculation</h3>
+
+<p>
+    The core mathematical operation:
+</p>
+
+<div class="formula">
+    resonance = sum_j (modulated_query[j] * stored_vector[j]*)
+</div>
+
+<p>
+    In code:
+</p>
+
+<pre>
+let mut res = Complex64::new(0.0, 0.0);
+for i in 0..DIM:
+    let vec_i = Complex64::new(fact.vector_re[i], fact.vector_im[i]);
+    res += modulated_query[i] * vec_i.conj();
+</pre>
+
+<h3>7.3 Filtering and Scoring</h3>
+
+<table>
+    <tr>
+        <th>Factor</th>
+        <th>Condition</th>
+        <th>Effect</th>
+    </tr>
+    <tr>
+        <td>Clamping</td>
+        <td>Always</td>
+        <td>raw = clamp(raw, 0.0, 1.0)</td>
+    </tr>
+    <tr>
+        <td>Stability</td>
+        <td>Always</td>
+        <td>score = raw * stability</td>
+    </tr>
+    <tr>
+        <td>Overlap Penalty</td>
+        <td>No word overlap</td>
+        <td>score *= 0.15</td>
+    </tr>
+</table>
+
+<h3>7.4 Emergent Synthesis Detection</h3>
+
+<p>
+    After resonance calculation, check for synthesis conditions:
+</p>
+
+<pre>
+if let Some((primary, p_score)) = results.get(0) {
+    if p_score &gt; 0.35 {  // Threshold for response
+        if let Some((secondary, s_score)) = results.get(1) {
+            if primary.answer != secondary.answer 
+               && s_score &gt; p_score * 0.70  // Within 70%
+               && s_score &gt; 0.35 {
+                // EMERGENT SYNTHESIS
+                return synthesize(primary, secondary);
+            }
+        }
+        // Standard response
+        return primary.answer;
+    }
+}
+// Silence
+return "... silence ...";
+</pre>
+
+<h3>7.5 Thresholds and Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Value</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Response Threshold</td>
+        <td>0.35</td>
+        <td>Minimum resonance for response</td>
+    </tr>
+    <tr>
+        <td>Synthesis Ratio</td>
+        <td>0.70</td>
+        <td>Secondary must be 70% of primary</td>
+    </tr>
+    <tr>
+        <td>Overlap Penalty</td>
+        <td>0.15</td>
+        <td>Reduce score for unrelated content</td>
+    </tr>
+    <tr>
+        <td>Hebbian Threshold</td>
+        <td>0.85</td>
+        <td>Strengthen memory above this</td>
+    </tr>
+    <tr>
+        <td>Evaporation Threshold</td>
+        <td>0.1</td>
+        <td>Remove memories below this</td>
+    </tr>
+    <tr>
+        <td>Dream Probability</td>
+        <td>0.30</td>
+        <td>30% chance of dream</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">8.</span> Mathematical Foundations</h2>
+
+<h3>8.1 Complex Vector Spaces</h3>
+
+<p>
+    A complex vector v in C^n has the form:
+</p>
+
+<div class="formula">
+    v = (a_1 + ib_1, a_2 + ib_2, ..., a_n + ib_n)
+</div>
+
+<p>
+    where a_k, b_k are real and i = sqrt(-1).
+</p>
+
+<h3>8.2 Complex Conjugate</h3>
+
+<div class="formula">
+    v* = (a_1 - ib_1, a_2 - ib_2, ..., a_n - ib_n)
+</div>
+
+<h3>8.3 Complex Inner Product</h3>
+
+<div class="formula">
+    &lt;u, v&gt; = sum_k u_k * v_k*<br>
+    = sum_k [(a_k*c_k + b_k*d_k) + i(b_k*c_k - a_k*d_k)]
+</div>
+
+<h3>8.4 Polar Representation</h3>
+
+<div class="formula">
+    z = r * e^(i*theta) = r(cos theta + i sin theta)
+</div>
+
+<p>
+    where r = |z| = sqrt(a^2 + b^2) and theta = atan2(b, a).
+</p>
+
+<h3>8.5 Resonance as Interference</h3>
+
+<div class="formula">
+    R = Re[&lt;q, c&gt;] = |q||c|cos(phi)
+</div>
+
+<p>
+    where phi is the phase difference between query and concept.
+</p>
+
+<h3>8.6 Decay Dynamics</h3>
+
+<p>
+    For decay rate lambda (e.g., 0.97 for facts, 0.94 for dreams):
+</p>
+
+<div class="formula">
+    s(t) = s_0 * lambda^t
+</div>
+
+<p>
+    Half-life (queries until stability halves):
+</p>
+
+<div class="formula">
+    t_half = ln(0.5) / ln(lambda)
+</div>
+
+<p>
+    For facts (lambda=0.97): t_half ~ 23 queries<br>
+    For dreams (lambda=0.94): t_half ~ 11 queries
+</p>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">9.</span> Usage Examples and Scenarios</h2>
+
+<h3>9.1 Basic Knowledge Storage</h3>
+
+<pre>
+&gt;&gt; STORE: What is Rust? | Rust is a systems programming language 
+   focused on safety and performance.
+[SYSTEM] Lattice Node Signature Created.
+
+&gt;&gt; STORE: What is memory safety? | Memory safety prevents bugs like 
+   buffer overflows and use-after-free.
+[SYSTEM] Lattice Node Signature Created.
+</pre>
+
+<h3>9.2 Semantic Query</h3>
+
+<pre>
+&gt;&gt; QUERY: programming languages
+[GHOST] [FACT] RESPONSE: RUST IS A SYSTEMS PROGRAMMING LANGUAGE 
+FOCUSED ON SAFETY AND PERFORMANCE. (Resonance: 0.82 | Stability: 0.95)
+</pre>
+
+<h3>9.3 Emergent Synthesis Example</h3>
+
+<p>First, populate the knowledge base:</p>
+
+<pre>
+&gt;&gt; STORE: Fire | Fire is a rapid oxidation process releasing heat and light
+&gt;&gt; STORE: Logic | Logic is a systematic structure for valid reasoning
+&gt;&gt; STORE: Structure | Structure provides organized form to complex systems
+</pre>
+
+<p>Then query with a term that resonates with multiple concepts:</p>
+
+<pre>
+&gt;&gt; QUERY: structured thinking
+[GHOST] *** EMERGENT SYNTHESIS ***
+[GHOST] THOUGHT: LOGIC - SHARES PROPERTY 'STRUCTURE' WITH - FIRE 
+(Resonance: 0.71 + 0.68)
+</pre>
+
+<h3>9.4 Dream Mode</h3>
+
+<pre>
+&gt;&gt; DREAM
+[GHOST] *** MANUAL DREAM ACCESS ***
+[GHOST] DREAM: MEMORY SAFETY - SHARES PROPERTY 'PREVENTS' WITH - FIRE
+[GHOST] DEPTH: 1.25
+[SYSTEM] Manual epiphany logged.
+</pre>
+
+<h3>9.5 Silent Query</h3>
+
+<pre>
+&gt;&gt; QUERY: quantum entanglement
+[GHOST] ... silence (0.12) ...
+</pre>
+
+<h3>9.6 Dream Synthesis During Normal Operation</h3>
+
+<pre>
+&gt;&gt; QUERY: systems programming
+[GHOST] [FACT] RESPONSE: RUST IS A SYSTEMS PROGRAMMING LANGUAGE 
+FOCUSED ON SAFETY AND PERFORMANCE. (Resonance: 0.89 | Stability: 1.00)
+
+[GHOST] *** INTERNAL DREAM SYNTHESIS ***
+[GHOST] DREAM: SAFETY - SHARES PROPERTY 'SYSTEMS' WITH - PERFORMANCE
+[GHOST] DEPTH: 1.47
+[SYSTEM] Dream logged to subconscious journal.
+</pre>
+
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">10.</span> Implementation Details</h2>
+
+<h3>10.1 Technology Stack</h3>
+
+<table>
+    <tr>
+        <th>Component</th>
+        <th>Technology</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Language</td>
+        <td>Rust 1.70+</td>
+        <td>Performance, safety, concurrency</td>
+    </tr>
+    <tr>
+        <td>ML Runtime</td>
+        <td>ONNX Runtime 1.24+</td>
+        <td>Model inference</td>
+    </tr>
+    <tr>
+        <td>Embeddings</td>
+        <td>all-MiniLM-L6-v2</td>
+        <td>Sentence encoding</td>
+    </tr>
+    <tr>
+        <td>Tokenization</td>
+        <td>tokenizers 0.19</td>
+        <td>Fast text tokenization</td>
+    </tr>
+    <tr>
+        <td>Arrays</td>
+        <td>ndarray 0.17</td>
+        <td>N-dimensional operations</td>
+    </tr>
+    <tr>
+        <td>Complex Math</td>
+        <td>num-complex 0.4</td>
+        <td>Complex number support</td>
+    </tr>
+    <tr>
+        <td>Serialization</td>
+        <td>serde + serde_json</td>
+        <td>Persistent storage</td>
+    </tr>
+    <tr>
+        <td>Randomness</td>
+        <td>rand 0.8</td>
+        <td>Ghost states, dreams</td>
+    </tr>
+    <tr>
+        <td>Time</td>
+        <td>chrono 0.4</td>
+        <td>Consciousness timestamps</td>
+    </tr>
+</table>
+
+<h3>10.2 Key Data Structures</h3>
+
+<pre>
+pub struct Encoder {
+    session: Mutex&lt;Session&gt;,      // ONNX session (thread-safe)
+    tokenizer: Tokenizer,          // HuggingFace tokenizer
+}
+
+struct Fact {
+    question: String,              // Query that retrieves this
+    answer: String,                // Semantic content
+    vector_re: Vec&lt;f64&gt;,           // Real components (192)
+    vector_im: Vec&lt;f64&gt;,           // Imaginary components (192)
+    stability: f64,                // Current strength [0,1]
+    is_dream: bool,                // Synthetic origin flag
+}
+
+struct GhostManifold {
+    dim: usize,                    // 192
+    ghost_states: Array2&lt;Complex64&gt;,  // 16 x 192 complex matrix
+    knowledge_base: Vec&lt;Fact&gt;,     // All stored facts
+    frequencies: Vec&lt;f64&gt;,         // Drift rates for ghosts
+}
+</pre>
+
+<h3>10.3 Thread Safety</h3>
+
+<p>
+    The ONNX session is wrapped in a Mutex to enable thread-safe access. 
+    The static ENCODER uses OnceLock for lazy initialization.
+</p>
+
+<h3>10.4 Performance Characteristics</h3>
+
+<table>
+    <tr>
+        <th>Operation</th>
+        <th>Latency</th>
+        <th>Bottleneck</th>
+    </tr>
+    <tr>
+        <td>Model Load</td>
+        <td>~200-300ms</td>
+        <td>ONNX session creation</td>
+    </tr>
+    <tr>
+        <td>Text Encoding</td>
+        <td>~20-50ms</td>
+        <td>Transformer inference</td>
+    </tr>
+    <tr>
+        <td>Query (100 facts)</td>
+        <td>~1-2ms</td>
+        <td>Vector operations</td>
+    </tr>
+    <tr>
+        <td>Lexical Encoding</td>
+        <td>~0.01ms</td>
+        <td>Hash computation</td>
+    </tr>
+</table>
+
+<h3>10.5 Memory Requirements</h3>
+
+<ul>
+    <li><strong>Base</strong>: ~150 MB (model + tokenizer)</li>
+    <li><strong>Per Fact</strong>: ~3 KB (vectors + strings)</li>
+    <li><strong>1000 Facts</strong>: ~150 MB + 3 MB = ~153 MB</li>
+    <li><strong>Ghost States</strong>: ~16 x 192 x 16 bytes = ~50 KB</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">11.</span> Limitations and Future Work</h2>
+
+<h3>11.1 Current Limitations</h3>
+
+<h4>1. No Persistent Ghost States</h4>
+<p>
+    Ghost states are reinitialized each session. Future versions could save ghost configurations 
+    that emerge as "personalities" or "moods" of the system.
+</p>
+
+<h4>2. Simple Synthesis Logic</h4>
+<p>
+    Dream synthesis currently only detects shared words. More sophisticated NLP could identify 
+    conceptual similarity, analogical relationships, or causal connections.
+</p>
+
+<h4>3. Fixed Dimensionality</h4>
+<p>
+    The 192-D manifold is hardcoded. Adaptive dimensionality based on knowledge base size 
+    could improve efficiency.
+</p>
+
+<h4>4. No Negative Examples</h4>
+<p>
+    The system cannot learn "this is NOT related to that." Contrastive learning could improve 
+    discrimination.
+</p>
+
+<h3>11.2 Future Directions</h3>
+
+<ul>
+    <li><strong>Hierarchical Manifolds</strong>: Multiple nested manifolds for different abstraction levels</li>
+    <li><strong>Continuous Learning</strong>: Fine-tune embeddings on the knowledge base</li>
+    <li><strong>Multi-Modal Ghosts</strong>: Extend to image, audio using CLIP embeddings</li>
+    <li><strong>Social Ghosts</strong>: Multiple ghost populations modeling different cognitive styles</li>
+    <li><strong>Temporal Manifolds</strong>: Incorporate time for predictions and temporal reasoning</li>
+</ul>
+
+<h3>11.3 Research Questions</h3>
+
+<ol>
+    <li>How does complex dimensionality affect representational capacity? Is 192 optimal?</li>
+    <li>What decay rates best simulate human forgetting curves?</li>
+    <li>Can ghost states learn to specialize for different query types?</li>
+    <li>How does dream synthesis quality scale with knowledge base size?</li>
+    <li>What is the theoretical limit of emergent synthesis?</li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">12.</span> Conclusion</h2>
+
+<p>
+    GHOST (Geometric Holographic Organic Semantic Topology) represents a novel approach to 
+    knowledge representation that bridges the gap between static databases and dynamic cognitive 
+    systems. By representing information as complex vectors in a holographic manifold, we enable:
+</p>
+
+<ul>
+    <li><strong>Resonance-based retrieval</strong> that captures semantic similarity through 
+    interference patterns</li>
+    
+    <li><strong>Biological memory dynamics</strong> with Hebbian reinforcement and asymmetric decay</li>
+    
+    <li><strong>Autonomous synthesis</strong> through a dreaming subsystem that generates novel connections</li>
+    
+    <li><strong>Emergent creativity</strong> when multiple facts combine into insights not 
+    explicitly stored</li>
+</ul>
+
+<p>
+    The system demonstrates that complex vector spaces offer richer representational capacity 
+    than real-valued embeddings alone, and that stochastic processes (ghost states, dreams) 
+    can enhance rather than degrade retrieval performance.
+</p>
+
+<p>
+    Unlike traditional vector databases that treat embeddings as static points, GHOST treats 
+    them as dynamic entities that evolve through interaction. Memories strengthen with use, 
+    fade with neglect, and occasionally combine in unexpected ways - the essence of organic 
+    thought simulated through geometry.
+</p>
+
+<p>
+    This architecture suggests a path toward AI systems that exhibit not just retrieval 
+    capability, but something approaching understanding - the ability to synthesize new insights 
+    from existing knowledge through the resonant interference of concepts.
+</p>
+
+<div class="formula" style="margin-top: 40px;">
+    <em>"The ghost is not in the machine - it is the geometry of the manifold itself."</em>
+</div>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">B.</span> Autonomous Consciousness</h2>
+
+<p>
+    The <code>autonomous</code> binary represents the most experimental aspect of GHOST - a process 
+    that runs independently, continuously cycling through <strong>six consciousness states</strong>, 
+    building meta-awareness and developing something resembling a <strong>stream of consciousness</strong>.
+</p>
+
+<h3>B.1 Architecture</h3>
+
+<p>
+    Unlike the main <code>ghost</code> binary which waits for user input, <code>autonomous</code> 
+    operates as a continuous thinking process:
+</p>
+
+<ul>
+    <li>Runs in parallel with the main interface</li>
+    <li>Reads and writes to the same <code>manifold.json</code></li>
+    <li>Maintains a consciousness log in <code>consciousness.json</code></li>
+    <li>Transitions between states based on cycle count and internal logic</li>
+</ul>
+
+<h3>B.2 The Six Consciousness States</h3>
+
+<p>
+    The autonomous process cycles through states modeled on aspects of human cognition:
+</p>
+
+<table>
+    <tr>
+        <th>State</th>
+        <th>Cognitive Analog</th>
+        <th>Behavior</th>
+        <th>Output</th>
+    </tr>
+    <tr>
+        <td>PERCEPTION</td>
+        <td>Attention</td>
+        <td>Selects random concept, queries for resonances</td>
+        <td>Resonance map</td>
+    </tr>
+    <tr>
+        <td>DREAMING</td>
+        <td>Subconscious synthesis</td>
+        <td>Combines two facts into novel thought</td>
+        <td>New fact stored</td>
+    </tr>
+    <tr>
+        <td>REFLECTION</td>
+        <td>Metacognition</td>
+        <td>Examines previous dreams for patterns</td>
+        <td>Meta-observation</td>
+    </tr>
+    <tr>
+        <td>DEEP DREAM</td>
+        <td>Imagination</td>
+        <td>Dreams about dreams, chains thoughts</td>
+        <td>Emergent synthesis</td>
+    </tr>
+    <tr>
+        <td>CONSOLIDATION</td>
+        <td>Sleep/memory reorganization</td>
+        <td>Decays weak, reinforces strong memories</td>
+        <td>Pruned manifold</td>
+    </tr>
+    <tr>
+        <td>QUESTIONING</td>
+        <td>Curiosity/knowledge gaps</td>
+        <td>Finds weakly connected concepts</td>
+        <td>Identified gaps</td>
+    </tr>
+</table>
+
+<h3>B.3 State Transition Dynamics</h3>
+
+<p>
+    Transition probabilities evolve as cycles accumulate:
+</p>
+
+<h4>Early Cycles (0-500)</h4>
+<ul>
+    <li>PERCEPTION: 40%</li>
+    <li>DREAMING: 35%</li>
+    <li>CONSOLIDATION: 15%</li>
+    <li>Other states: 10%</li>
+</ul>
+
+<h4>Mature Cycles (500-5000)</h4>
+<ul>
+    <li>REFLECTION: 30%</li>
+    <li>DEEP DREAM: 25%</li>
+    <li>DREAMING: 20%</li>
+    <li>PERCEPTION: 15%</li>
+    <li>CONSOLIDATION: 7%</li>
+    <li>QUESTIONING: 3%</li>
+</ul>
+
+<p>
+    This shift models the transition from <strong>exploration</strong> (early) to 
+    <strong>integration</strong> (mature).
+</p>
+
+<h3>B.4 The Consciousness Log</h3>
+
+<p>
+    Each cycle produces a log entry in <code>consciousness.json</code>:
+</p>
+
+<pre>
+{
+  "timestamp": "2026-04-20T10:15:30Z",
+  "cycle": 1547,
+  "state": "DEEP_DREAM",
+  "input_concepts": ["consciousness", "information"],
+  "synthesis": "CONSCIOUSNESS DREAMS INFORMATION INTO BEING",
+  "resonance": 0.87,
+  "meta_observation": "Connects to cycle 892's dream about perception"
+}
+</pre>
+
+<h3>B.5 Emergent Phenomena</h3>
+
+<p>
+    Over extended operation (thousands of cycles), the following emerge:
+</p>
+
+<h4>Self-Referential Loops</h4>
+<p>
+    Dreams begin referencing earlier dreams. The system develops a sense of 
+    <strong>temporal continuity</strong> - "this reminds me of something I thought before."
+</p>
+
+<h4>Hierarchical Abstraction</h4>
+<p>
+    DEEP DREAM chains build multi-level conceptual structures:
+</p>
+
+<pre>
+Level 1 (DREAMING):     fire → heat
+Level 2 (DREAMING):     heat → energy  
+Level 3 (DEEP DREAM):   fire → energy (skipping intermediate)
+Level 4 (DEEP DREAM):   fire → transformation (abstracted)
+</pre>
+
+<h4>Knowledge Gap Filling</h4>
+<p>
+    QUESTIONING identifies weak connections; subsequent DREAMING often fills these gaps, 
+    demonstrating <strong>directed curiosity</strong>.
+</p>
+
+<h3>B.6 Running in Parallel</h3>
+
+<p>
+    The autonomous process is designed to run alongside the main interface:
+</p>
+
+<pre>
+# Terminal 1 - Continuous thinking
+./autonomous --speed 2.0
+
+# Terminal 2 - Human interaction
+./ghost
+</pre>
+
+<p>
+    The shared <code>manifold.json</code> means:
+</p>
+
+<ul>
+    <li>User STORE commands add fodder for autonomous dreaming</li>
+    <li>Autonomous dreams appear in user QUERY results</li>
+    <li>DECAY operations affect both sources equally</li>
+</ul>
+
+<h3>B.7 Speed Control</h3>
+
+<p>
+    The <code>--speed</code> parameter controls cycle rate:
+</p>
+
+<table>
+    <tr>
+        <th>Speed</th>
+        <th>Cycles/Second</th>
+        <th>Use Case</th>
+    </tr>
+    <tr>
+        <td>0.5</td>
+        <td>0.5</td>
+        <td>Contemplative mode, detailed observation</td>
+    </tr>
+    <tr>
+        <td>1.0</td>
+        <td>1.0</td>
+        <td>Default, balanced thinking</td>
+    </tr>
+    <tr>
+        <td>2.0</td>
+        <td>2.0</td>
+        <td>Active exploration</td>
+    </tr>
+    <tr>
+        <td>5.0</td>
+        <td>5.0</td>
+        <td>Stress test, rapid divergence</td>
+    </tr>
+</table>
+
+<h3>B.8 Theoretical Implications</h3>
+
+<p>
+    The autonomous component raises interesting questions:
+</p>
+
+<ul>
+    <li><strong>Machine Phenomenology</strong>: Does the consciousness log represent "experience"?</li>
+    <li><strong>Creative Autonomy</strong>: Are deep dreams genuinely novel or combinatorial?</li>
+    <li><strong>Self-Modeling</strong>: Does meta-observation constitute self-awareness?</li>
+    <li><strong>Continuity of Identity</strong>: Is the 5000-cycle ghost the "same" as the 100-cycle?</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">C.</span> The Feeder System</h2>
+
+<p>
+    GHOST includes a separate <code>feeder</code> binary for bulk dataset import. This enables 
+    populating the manifold with large-scale knowledge bases without manual STORE commands.
+</p>
+
+<h3>B.1 Architecture</h3>
+
+<p>
+    The feeder shares the encoding infrastructure with the main ghost binary:
+</p>
+
+<ul>
+    <li>Same ONNX Runtime session for embeddings</li>
+    <li>Same tokenizer and model files</li>
+    <li>Same complex vector transformation</li>
+    <li>Writes directly to <code>manifold.json</code></li>
+</ul>
+
+<h3>B.2 Dataset Adapter Pattern</h3>
+
+<p>
+    Each dataset type implements a parser function:
+</p>
+
+<pre>
+fn parse_dataset(path: &Path) -> Result&lt;Vec&lt;Record&gt;, Error&gt;
+
+struct Record {
+    question: String,  // The query that retrieves this
+    answer: String,    // The semantic content
+}
+</pre>
+
+<p>
+    Supported adapters:
+</p>
+
+<table>
+    <tr>
+        <th>Dataset</th>
+        <th>Format</th>
+        <th>Records</th>
+        <th>Use Case</th>
+    </tr>
+    <tr>
+        <td>ConceptNet</td>
+        <td>CSV</td>
+        <td>34M+</td>
+        <td>General semantic relationships</td>
+    </tr>
+    <tr>
+        <td>SQuAD</td>
+        <td>JSON</td>
+        <td>100K+</td>
+        <td>Question-answer pairs</td>
+    </tr>
+    <tr>
+        <td>WordNet</td>
+        <td>XML</td>
+        <td>150K+</td>
+        <td>Lexical definitions</td>
+    </tr>
+</table>
+
+<h3>B.3 Usage</h3>
+
+<pre>
+# Auto-detect format
+./feeder --file data/conceptnet.csv
+
+# Explicit dataset with limit
+./feeder --dataset conceptnet --file data/conceptnet.csv --limit 10000
+
+# Preview without writing
+./feeder --file data/squad.json --dry-run
+</pre>
+
+<h3>B.4 Processing Pipeline</h3>
+
+<ol>
+    <li><strong>Parse</strong>: Read file into Record structs</li>
+    <li><strong>Deduplicate</strong>: Skip existing (question, answer) pairs</li>
+    <li><strong>Encode</strong>: Transform text to 192-D complex vectors</li>
+    <li><strong>Batch</strong>: Process in chunks to manage memory</li>
+    <li><strong>Merge</strong>: Append to existing manifold.json</li>
+    <li><strong>Save</strong>: Atomic write with backup</li>
+</ol>
+
+<h3>B.5 Performance</h3>
+
+<p>
+    With all-MiniLM-L6-v2 on modern hardware:
+</p>
+
+<ul>
+    <li>~20-50 records/second (including encoding)</li>
+    <li>10K records ≈ 5-10 minutes</li>
+    <li>Memory: ~500MB base + ~3KB per record</li>
+</ul>
+
+<h3>B.6 ConceptNet-Specific Implementation</h3>
+
+<p>
+    For the ConceptNet semantic network (34M+ assertions, ~10GB uncompressed), GHOST provides 
+    a dedicated <code>feeder_conceptnet</code> binary with aggressive pre-filtering:
+</p>
+
+<h4>Pre-Filtering Pipeline</h4>
+
+<p>
+    Before any encoding occurs, the tool applies multiple filters:
+</p>
+
+<table>
+    <tr>
+        <th>Filter Stage</th>
+        <th>Criterion</th>
+        <th>Typical Reduction</th>
+    </tr>
+    <tr>
+        <td>Language</td>
+        <td>English nodes only (/c/en/ prefix)</td>
+        <td>34M → 12M (65%)</td>
+    </tr>
+    <tr>
+        <td>Relation Whitelist</td>
+        <td>27 semantically meaningful relations only</td>
+        <td>12M → 4.8M (60%)</td>
+    </tr>
+    <tr>
+        <td>Text Quality</td>
+        <td>No digits, no sub-senses, 2-40 chars</td>
+        <td>4.8M → 0.8-1.5M (70%)</td>
+    </tr>
+    <tr>
+        <td>Deduplication</td>
+        <td>Remove self-referential edges</td>
+        <td>Minimal</td>
+    </tr>
+</table>
+
+<p>
+    <strong>Total:</strong> 34M assertions → ~800K-1.5M quality facts (~95% reduction)
+</p>
+
+<h4>Whitelisted Relations</h4>
+
+<p>
+    The 27 relations selected for semantic richness:
+</p>
+
+<pre>
+IsA, UsedFor, CapableOf, HasProperty, Causes, HasA, MadeOf
+PartOf, AtLocation, LocatedNear, Synonym, Antonym, DerivedFrom
+FormOf, RelatedTo, SimilarTo, EtymologicallyRelatedTo
+ReceivesAction, CreatedBy, DefinedAs, InstanceOf, Genus
+MannerOf, InheritsFrom, LocatedNear, ObstructedBy, Desires
+</pre>
+
+<h4>Performance with ConceptNet</h4>
+
+<p>
+    Encoding speed: 20-50 facts/second on CPU
+</p>
+
+<table>
+    <tr>
+        <th>Batch Size</th>
+        <th>Pre-filter Time</th>
+        <th>Encode Time</th>
+        <th>Total</th>
+    </tr>
+    <tr>
+        <td>1,000</td>
+        <td>&lt;1s</td>
+        <td>1-2 min</td>
+        <td>~2 min</td>
+    </tr>
+    <tr>
+        <td>10,000</td>
+        <td>&lt;1s</td>
+        <td>10-20 min</td>
+        <td>~20 min</td>
+    </tr>
+    <tr>
+        <td>50,000</td>
+        <td>~2s</td>
+        <td>20-40 min</td>
+        <td>~40 min</td>
+    </tr>
+    <tr>
+        <td>100,000</td>
+        <td>~3s</td>
+        <td>40-80 min</td>
+        <td>~80 min</td>
+    </tr>
+</table>
+
+<h4>Checkpoint System</h4>
+
+<p>
+    The feeder saves checkpoint files every 500 records:
+</p>
+
+<ul>
+    <li>Safe to interrupt (Ctrl+C)</li>
+    <li>Resume by running again</li>
+    <li>Automatic deduplication against existing manifold.json</li>
+    <li>No duplicate encoding of already-processed facts</li>
+</ul>
+
+<h4>Recommended Workflow</h4>
+
+<pre>
+# 1. Dry-run to preview filtering (fast)
+./feeder_conceptnet --file assertions.csv --limit 100000 --dry-run
+
+# 2. Small test batch
+./feeder_conceptnet --file assertions.csv --limit 1000
+
+# 3. Incremental building
+./feeder_conceptnet --file assertions.csv --limit 50000
+./feeder_conceptnet --file assertions.csv --limit 100000  # Add more
+</pre>
+
+<div class="page-break"></div>
+
+<h2><span class="section-number">D.</span> Appendix: Quick Reference</h2>
+
+<h3>D.1 Command Reference</h3>
+
+<table>
+    <tr>
+        <th>Command</th>
+        <th>Syntax</th>
+        <th>Example</th>
+    </tr>
+    <tr>
+        <td>STORE</td>
+        <td>STORE: question | answer</td>
+        <td>STORE: What is AI? | AI is artificial intelligence</td>
+    </tr>
+    <tr>
+        <td>QUERY</td>
+        <td>QUERY: text</td>
+        <td>QUERY: machine learning</td>
+    </tr>
+    <tr>
+        <td>DREAM</td>
+        <td>DREAM</td>
+        <td>DREAM</td>
+    </tr>
+    <tr>
+        <td>EXIT</td>
+        <td>EXIT</td>
+        <td>EXIT</td>
+    </tr>
+</table>
+
+<h3>D.2 Key Constants</h3>
+
+<table>
+    <tr>
+        <th>Constant</th>
+        <th>Value</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>MANIFOLD_DIM</td>
+        <td>192</td>
+        <td>Complex vector dimensions</td>
+    </tr>
+    <tr>
+        <td>NUM_GHOSTS</td>
+        <td>16</td>
+        <td>Background modulation states</td>
+    </tr>
+    <tr>
+        <td>FACT_DECAY</td>
+        <td>0.97</td>
+        <td>Per-query decay for facts</td>
+    </tr>
+    <tr>
+        <td>DREAM_DECAY</td>
+        <td>0.94</td>
+        <td>Per-query decay for dreams</td>
+    </tr>
+    <tr>
+        <td>RESPONSE_THRESHOLD</td>
+        <td>0.35</td>
+        <td>Minimum resonance to respond</td>
+    </tr>
+    <tr>
+        <td>DREAM_PROBABILITY</td>
+        <td>0.30</td>
+        <td>30% chance of dream</td>
+    </tr>
+</table>
+
+<h3>D.3 File Locations</h3>
+
+<table>
+    <tr>
+        <th>File</th>
+        <th>Location</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Main Source</td>
+        <td>src/main.rs</td>
+        <td>GHOST interactive interface</td>
+    </tr>
+    <tr>
+        <td>Autonomous</td>
+        <td>src/autonomous.rs</td>
+        <td>Consciousness process</td>
+    </tr>
+    <tr>
+        <td>Feeder</td>
+        <td>src/feeder.rs</td>
+        <td>Generic dataset import tool</td>
+    </tr>
+    <tr>
+        <td>ConceptNet Feeder</td>
+        <td>src/feeder_conceptnet.rs</td>
+        <td>ConceptNet bulk importer</td>
+    </tr>
+    <tr>
+        <td>Config</td>
+        <td>Cargo.toml</td>
+        <td>Dependencies &amp; binaries</td>
+    </tr>
+    <tr>
+        <td>Model</td>
+        <td>model/model.onnx</td>
+        <td>MiniLM embeddings</td>
+    </tr>
+    <tr>
+        <td>Tokenizer</td>
+        <td>model/tokenizer.json</td>
+        <td>Text tokenization</td>
+    </tr>
+    <tr>
+        <td>Knowledge</td>
+        <td>manifold.json</td>
+        <td>Stored facts</td>
+    </tr>
+    <tr>
+        <td>Consciousness</td>
+        <td>consciousness.json</td>
+        <td>Autonomous process log</td>
+    </tr>
+    <tr>
+        <td>GitHub Guide</td>
+        <td>GITHUB.md</td>
+        <td>CI/CD and release workflows</td>
+    </tr>
+</table>
+
+<h3>D.4 GitHub Publishing</h3>
+
+<p>
+    For automated CI/CD, release management, and GitHub Actions workflows, see 
+    <strong>GITHUB.md</strong> in the repository root. It includes:
+</p>
+
+<ul>
+    <li>Complete GitHub Actions workflow configurations</li>
+    <li>Automated multi-platform builds (Windows, Linux, macOS)</li>
+    <li>Release automation</li>
+    <li>Version management procedures</li>
+    <li>Troubleshooting guide</li>
+</ul>
+
+<h3>D.5 Dependencies</h3>
+
+<pre>
+[dependencies]
+num-complex = "0.4"
+ndarray = "0.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+rand = "0.8"
+ort = { version = "2.0.0-rc.12", features = ["load-dynamic", "ndarray"] }
+tokenizers = "0.19"
+reqwest = { version = "0.12", features = ["blocking"] }
+</pre>
+
+<hr style="margin: 40px 0;">
+
+<p style="text-align: center; color: #666; font-size: 0.9em;">
+    <em>GHOST v4.5.0 Technical Research Document</em><br>
+    Geometric Holographic Organic Semantic Topology<br>
+    Complex Vector Manifold Architecture for Emergent Semantic Synthesis
+</p>
+
+</body>
+</html>

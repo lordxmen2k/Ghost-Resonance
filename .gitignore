@@ -1,0 +1,334 @@
+# =============================================================================
+# GHOST AI - Git Ignore
+# =============================================================================
+# This file ensures only essential source code is tracked in git.
+# Large binaries (models, DLLs) and generated files are excluded.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Rust Build Artifacts
+# -----------------------------------------------------------------------------
+target/
+**/target/
+**/*.rs.bk
+*.rlib
+*.rmeta
+Cargo.lock
+
+# Build scripts output
+build/
+dist/
+out/
+
+# -----------------------------------------------------------------------------
+# Source Folder - Only Main Binaries
+# -----------------------------------------------------------------------------
+# CRITICAL: Only these 4 source files are tracked in git.
+# If you add new modules, you MUST add them to the allow list below.
+src/*
+!src/main.rs
+!src/autonomous.rs
+!src/feeder.rs
+!src/feeder_conceptnet.rs
+
+# Uncomment if you split out shared modules:
+# !src/lib.rs
+# !src/encoder.rs
+# !src/manifold.rs
+# !src/common.rs
+
+# -----------------------------------------------------------------------------
+# ONNX Runtime Libraries (Download/Install Separately)
+# -----------------------------------------------------------------------------
+# Windows
+onnxruntime.dll
+onnxruntime.lib
+onnxruntime.pdb
+onnxruntime-*.dll
+
+# Linux
+libonnxruntime.so
+libonnxruntime.so.*
+libonnxruntime-*.so*
+
+# macOS
+libonnxruntime.*.dylib
+libonnxruntime-*.dylib
+
+# Download archives
+onnxruntime-*.tgz
+onnxruntime-*.tar.gz
+onnxruntime-*.zip
+onnxruntime-*/
+
+# -----------------------------------------------------------------------------
+# ML Models (Large Files - Download at Runtime)
+# -----------------------------------------------------------------------------
+# Model binaries are too large for git (90MB+)
+# They download automatically on first run
+model/*.onnx
+model/*.bin
+model/*.safetensors
+model/*.pt
+model/*.pth
+model/*.ckpt
+model/*.h5
+model/*.mlmodel
+model/*.ort
+
+# Keep small config files
+tokenizer.json
+config.json
+vocab.txt
+special_tokens_map.json
+tokenizer_config.json
+
+# -----------------------------------------------------------------------------
+# Generated Data Files (Runtime Artifacts)
+# -----------------------------------------------------------------------------
+# These are created at runtime and should not be committed
+manifold.json
+consciousness.json
+manifold.json.bak
+consciousness.json.bak
+*.log
+logs/
+*.pid
+*.seed
+
+# -----------------------------------------------------------------------------
+# Data Folder (Datasets - Large/Gzipped)
+# -----------------------------------------------------------------------------
+# Downloaded datasets are large and should not be committed
+data/*.csv
+data/*.tsv
+data/*.json
+data/*.jsonl
+data/*.gz
+data/*.zip
+data/*.tar
+data/*.tar.gz
+data/*.7z
+data/*.xz
+data/*.bz2
+
+# Keep the folder structure with .gitkeep
+data/*
+!data/.gitkeep
+!data/README.md
+
+# -----------------------------------------------------------------------------
+# Release Packages (Built by CI/CD)
+# -----------------------------------------------------------------------------
+# Distribution archives are built by GitHub Actions
+*.zip
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tgz
+*.dmg
+*.exe
+*.msi
+*.app
+*.AppImage
+
+# Release folders
+ghost-ai-*/
+releases/
+release/
+
+# -----------------------------------------------------------------------------
+# IDE and Editor Files
+# -----------------------------------------------------------------------------
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# IntelliJ / CLion / RustRover / PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+atlassian-ide-plugin.xml
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+.netrwhist
+.vim/
+coc-settings.json
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+flycheck_*.el
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# -----------------------------------------------------------------------------
+# OS Generated Files
+# -----------------------------------------------------------------------------
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+Icon?
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+*.scr
+
+# Linux
+*~
+.nfs*
+.directory
+.Trash-*
+
+# -----------------------------------------------------------------------------
+# Temporary and Backup Files
+# -----------------------------------------------------------------------------
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.patch
+*.diff
+
+.tmp/
+.temp/
+tmp/
+temp/
+.cache/
+*.cache
+
+# -----------------------------------------------------------------------------
+# Test Artifacts
+# -----------------------------------------------------------------------------
+*.profraw
+*.profdata
+grcov/
+lcov.info
+coverage/
+*.gcda
+*.gcno
+tarpaulin-report.html
+cobertura.xml
+junit.xml
+
+# -----------------------------------------------------------------------------
+# Documentation Build
+# -----------------------------------------------------------------------------
+book/
+_site/
+site/
+public/
+
+# -----------------------------------------------------------------------------
+# Environment and Secrets
+# -----------------------------------------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+!.env.example
+
+*.pem
+*.key
+*.cert
+secrets/
+credentials/
+
+# -----------------------------------------------------------------------------
+# Dependency Vendoring (if used)
+# -----------------------------------------------------------------------------
+vendor/
+.cargo/
+
+# -----------------------------------------------------------------------------
+# Profiling and Debugging
+# -----------------------------------------------------------------------------
+*.prof
+*.trace
+flamegraph.svg
+perf.data
+perf.data.old
+callgrind.out.*
+cachegrind.out.*
+
+# -----------------------------------------------------------------------------
+# Package Manager Files
+# -----------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Python (if using Python scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.env/
+.venv/
+
+# -----------------------------------------------------------------------------
+# Git LFS (if used for models)
+# -----------------------------------------------------------------------------
+# If using Git LFS, uncomment these lines:
+# model/*.onnx filter=lfs diff=lfs merge=lfs -text
+# model/*.bin filter=lfs diff=lfs merge=lfs -text
+# model/*.safetensors filter=lfs diff=lfs merge=lfs -text

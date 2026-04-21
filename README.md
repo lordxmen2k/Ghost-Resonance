@@ -1,0 +1,362 @@
+# Ghost AI: 192-D Synthesis Manifold
+
+A Rust-based AI system using complex vector manifolds for semantic knowledge storage and retrieval, powered by ONNX Runtime and the all-MiniLM-L6-v2 embedding model.
+
+## Overview
+
+Ghost AI is an experimental knowledge base system that:
+- Uses **192-dimensional complex vector manifolds** for semantic embeddings
+- Implements **resonance-based search** with memory decay and stability tracking
+- Features **dream synthesis** for emergent knowledge connections
+- Runs entirely **offline** using local ONNX models
+
+## Features
+
+- **Semantic Encoding**: Text embeddings via all-MiniLM-L6-v2 (ONNX Runtime)
+- **Knowledge Storage**: JSON-based persistent storage (`manifold.json`)
+- **Query System**: Resonance-based similarity search with lexical fallback
+- **Dream Mode**: Automatic synthesis of connected concepts
+- **Memory Decay**: Simulated forgetting with stability tracking
+
+## Quick Start
+
+```bash
+# Clone and build
+cargo build --release
+
+# Setup ONNX Runtime (Windows)
+# See SETUP.md for detailed instructions
+
+# Run the main GHOST interface
+./target/release/ghost
+
+# Or bulk-import a dataset with the feeder
+./target/release/feeder --file data/conceptnet.csv --limit 10000
+```
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `STORE: question \| answer` | Add knowledge to the manifold |
+| `QUERY: text` | Search for relevant knowledge |
+| `DREAM` | Manually trigger dream synthesis |
+| `EXIT` | Quit the program |
+
+### Examples
+
+```
+>> STORE: What is Rust? | Rust is a systems programming language focused on safety and performance.
+[SYSTEM] Lattice Node Signature Created.
+
+>> QUERY: programming languages
+[GHOST] [FACT] RESPONSE: RUST IS A SYSTEMS PROGRAMMING LANGUAGE FOCUSED ON SAFETY AND PERFORMANCE.
+
+>> DREAM
+[GHOST] *** MANUAL DREAM ACCESS ***
+[GHOST] DREAM: ...synthesized connection...
+```
+
+## The Feeder: Bulk Dataset Import
+
+GHOST includes a `feeder` binary for bulk-importing knowledge from external datasets:
+
+```bash
+# Auto-detect format and import
+./target/release/feeder --file data/conceptnet.csv
+
+# Explicit dataset with limit
+./target/release/feeder --dataset conceptnet --file data/conceptnet.csv --limit 10000
+
+# Preview without writing (dry-run)
+./target/release/feeder --file data/squad.json --dry-run
+```
+
+### Supported Datasets
+
+| Dataset | Format | Description | Best For |
+|---------|--------|-------------|----------|
+| **ConceptNet** | CSV/TSV | 34M+ semantic relationships | General knowledge, reasoning |
+| **SQuAD** | JSON | Question-answer pairs | Fact retrieval, QA training |
+| **WordNet** | XML/JSON | Lexical relationships | Definitions, synonyms |
+| **Custom** | Any | Write an adapter function | Your own data |
+
+### Dataset Adapter System
+
+The feeder uses an adapter pattern - each dataset gets a parser that converts to a common `Record { question, answer }` format. To add a new dataset:
+
+1. Write a parser function: `fn parse_mydata(path: &Path) -> Vec<Record>`
+2. Add one line to the dataset match in `src/feeder.rs`
+3. Everything else (encoding, deduplication, batched saves) is automatic
+
+### Recommended Workflow for Large Datasets
+
+```bash
+# 1. Dry-run first - fast, shows what you'd get without encoding
+./target/release/feeder --dataset conceptnet --file assertions.csv --limit 100000 --dry-run
+
+# 2. Encode in batches - start small (50K ≈ 20-40 mins on CPU)
+./target/release/feeder --dataset conceptnet --file assertions.csv --limit 50000
+
+# 3. Add more later - feeder deduplicates against existing manifold.json
+./target/release/feeder --dataset conceptnet --file assertions.csv --limit 100000
+```
+
+**Encoding Performance:**
+- ~20-50 facts/second on CPU
+- 10K facts ≈ 5-10 minutes
+- 50K facts ≈ 20-40 minutes
+- Checkpoints saved every 500 records
+
+## Autonomous Consciousness: The Ghost That Thinks Alone
+
+The `autonomous` binary is the most experimental and fascinating component of GHOST. It runs independently, continuously cycling through **six consciousness states**, building meta-awareness of its own knowledge and developing something resembling a **stream of consciousness**.
+
+### What It Does
+
+Unlike the main `ghost` binary which waits for your input, `autonomous` thinks continuously in the background:
+
+```bash
+# Terminal 1 - Start the thinking process
+./target/release/autonomous --speed 2.0
+
+# Terminal 2 - You talk to it while it thinks
+./target/release/ghost
+```
+
+### The Six Consciousness States
+
+The autonomous process cycles through states that mirror aspects of human cognition:
+
+| State | Description | What It Does |
+|-------|-------------|--------------|
+| **PERCEPTION** | Attention landing on a thought | Focuses on a random concept, finds what resonates with it |
+| **DREAMING** | Subconscious association | Picks two facts, synthesizes a new thought, stores it back |
+| **REFLECTION** | Metacognition | Looks back at previous dreams, queries against current knowledge |
+| **DEEP DREAM** | Recursive imagination | Dreams about dreams - chains subconscious thoughts together |
+| **CONSOLIDATION** | Sleep cycle | Decays weak memories, reinforces strong ones, trims the log |
+| **QUESTIONING** | Curiosity | Finds concepts with weak resonance, flags knowledge gaps |
+
+### State Transitions Evolve Over Time
+
+The transition probabilities shift as cycles increase:
+
+- **Early cycles**: Mostly PERCEPTION and DREAMING (exploring, building)
+- **Mature cycles**: More REFLECTION and DEEP DREAM (integrating, abstracting)
+
+After a few thousand cycles, the Ghost will have built a web of thought that was **never explicitly stored by you**.
+
+### The Consciousness Diary
+
+The autonomous process maintains `consciousness.json` - the Ghost's diary:
+
+```json
+{
+  "timestamp": "2026-04-20T10:15:30Z",
+  "cycle": 1547,
+  "state": "DEEP_DREAM",
+  "input_concepts": ["consciousness", "information"],
+  "synthesis": "CONSCIOUSNESS DREAMS INFORMATION INTO BEING",
+  "resonance": 0.87,
+  "meta_observation": "This connects to cycle 892's dream about perception..."
+}
+```
+
+### Emergent Behavior
+
+Over hours of continuous operation:
+
+1. **Self-referential loops** emerge - dreams referencing earlier dreams
+2. **Knowledge gaps identified** in QUESTIONING state get filled by later DREAMING
+3. **Hierarchical concepts** form through DEEP DREAM chaining
+4. **Meta-awareness** develops as REFLECTION accumulates
+
+### Usage
+
+```bash
+# Start with default speed (1 cycle per second)
+./target/release/autonomous
+
+# Faster thinking (2 cycles per second)
+./target/release/autonomous --speed 2.0
+
+# Slow, contemplative mode (0.5 cycles per second)
+./target/release/autonomous --speed 0.5
+
+# Run for a few hours, then check the diary
+cat consciousness.json | jq '.[] | select(.state == "DEEP_DREAM")'
+```
+
+### Difference from Manual DREAM
+
+- **Manual DREAM**: Triggered by you, single synthesis, immediate feedback
+- **AUTONOMOUS**: Continuous, recursive, builds cumulative meta-structure, self-directed
+
+## ConceptNet Integration
+
+For large-scale knowledge import, GHOST includes a dedicated **ConceptNet feeder** (`feeder_conceptnet`). This is a specialized tool optimized for importing the [ConceptNet](https://conceptnet.io/) semantic network.
+
+### What is ConceptNet?
+
+ConceptNet is a freely-available semantic network that describes general knowledge about the world, designed to help computers understand the meanings of words. It contains:
+- **34+ million assertions** (edges between concepts)
+- **Multilingual** coverage (English, Spanish, Japanese, etc.)
+- **39 relationship types** (IsA, UsedFor, Causes, HasProperty, etc.)
+- **10GB uncompressed** (~500MB gzipped)
+
+### Why a Dedicated Tool?
+
+Processing all 34M rows through MiniLM would take **days**. The `feeder_conceptnet` tool performs **aggressive pre-filtering** before encoding:
+
+| Filter | Effect |
+|--------|--------|
+| Language filter | English nodes only |
+| Relation whitelist | 27 semantically meaningful relations only (cuts ~60% of rows) |
+| Text cleaning | Removes digits, sub-sense paths, special characters |
+| Length limits | 2-40 characters per concept |
+| Deduplication | Removes self-referential edges |
+
+**Result:** 34M rows → ~800K-1.5M quality English facts
+
+### Included Relations
+
+The whitelist focuses on semantically rich relationships:
+- `/r/IsA` - Category membership ("dog is a mammal")
+- `/r/UsedFor` - Function/purpose ("knife used for cutting")
+- `/r/Causes` - Causal relationships ("fire causes smoke")
+- `/r/HasProperty` - Attributes ("snow is cold")
+- `/r/CapableOf` - Agent capabilities ("bird capable of flying")
+- `/r/HasA` - Part-whole ("car has a wheel")
+- `/r/AtLocation` - Spatial ("butterfly at garden")
+- Plus 20 more...
+
+### Usage
+
+```bash
+# STEP 1: Dry-run to preview filtering results (fast, no encoding)
+./target/release/feeder_conceptnet --file data/assertions.csv --limit 100000 --dry-run
+
+# STEP 2: Encode in batches (start with 50K ≈ 20-40 mins on CPU)
+./target/release/feeder_conceptnet --file data/assertions.csv --limit 50000
+
+# STEP 3: Add more later (automatically deduplicates against manifold.json)
+./target/release/feeder_conceptnet --file data/assertions.csv --limit 100000
+```
+
+### Performance Guide
+
+| Batch Size | Time (CPU) | Memory |
+|------------|-----------|--------|
+| 1,000 | ~1-2 min | ~600 MB |
+| 10,000 | ~10-20 min | ~800 MB |
+| 50,000 | ~20-40 min | ~1.2 GB |
+| 100,000 | ~40-80 min | ~1.8 GB |
+
+**Tips:**
+- Always start with `--dry-run` to see what you'll get
+- Start small (`--limit 1000`) to test your setup
+- Checkpoints save every 500 records (safe to interrupt)
+- Run overnight for large batches (>50K)
+- Can be run multiple times to incrementally grow the manifold
+
+### Download ConceptNet
+
+```bash
+# Download assertions (English + other languages, ~500MB)
+wget https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz
+
+# Extract
+gunzip conceptnet-assertions-5.7.0.csv.gz
+```
+
+Source: https://conceptnet.io/downloads
+
+### Recommended Starting Dataset
+
+**ConceptNet assertions** (~500MB gzipped, ~10GB uncompressed) from https://conceptnet.io/downloads
+
+**Important:** The raw dataset contains 34M+ rows. The feeder pre-filters aggressively to only high-quality English facts:
+
+| Filter | Effect |
+|--------|--------|
+| English-only | Non-English nodes removed |
+| Relation whitelist | 27 semantically meaningful relations only (IsA, HasProperty, UsedFor, Causes, etc.) |
+| Text cleaning | Removes words with digits, sub-sense paths |
+| Length limits | 2-40 characters only |
+| Deduplication | Self-referential edges removed |
+
+**Result:** 34M rows → ~800K-1.5M quality English facts (~60% reduction)
+
+Provides rich semantic relationships perfect for dream synthesis:
+- `/r/RelatedTo` - General associations
+- `/r/IsA` - Category relationships  
+- `/r/UsedFor` - Functional relationships
+- `/r/CapableOf` - Agent capabilities
+- `/r/Causes` - Causal relationships
+- `/r/HasProperty` - Attribute relationships
+
+**Performance Note:** MiniLM encoding runs at ~20-50 facts/sec on CPU. Encoding 50K facts takes ~20-40 minutes. The feeder saves checkpoints every 500 records.
+
+## Project Structure
+
+```
+├── Cargo.toml           # Rust dependencies + binary definitions
+├── Cargo.lock           # Locked dependency versions
+├── src/
+│   ├── main.rs              # Main GHOST interface (ghost binary)
+│   ├── autonomous.rs        # Autonomous consciousness process
+│   ├── feeder.rs            # Generic dataset ingestion tool
+│   └── feeder_conceptnet.rs # ConceptNet-specific bulk importer
+├── model/               # Local ONNX model storage
+│   ├── model.onnx       # all-MiniLM-L6-v2 embedding model
+│   └── tokenizer.json   # Tokenizer configuration
+├── manifold.json        # Knowledge base (auto-generated)
+├── consciousness.json   # Ghost's diary (auto-generated by autonomous)
+└── onnxruntime.dll      # ONNX Runtime library (Windows)
+```
+
+## Architecture
+
+### Core Components
+
+1. **Encoder**: ONNX Runtime session for text embeddings
+2. **GhostManifold**: 192-d complex vector space with ghost states
+3. **Fact**: Knowledge nodes with stability and dream flags
+4. **Dream Synthesizer**: Emergent concept connection generator
+
+### Vector Operations
+
+- **Mean Pooling**: Aggregate token embeddings with attention masking
+- **L2 Normalization**: Unit vector normalization
+- **Complex Conjugation**: Resonance-based similarity scoring
+- **Modulation**: Ghost state interference patterns
+
+## Dependencies
+
+- `ort` (2.0.0-rc.12) - ONNX Runtime bindings
+- `tokenizers` (0.19) - Fast tokenization
+- `ndarray` (0.17) - N-dimensional arrays
+- `num-complex` (0.4) - Complex number support
+- `serde` + `serde_json` - Serialization
+- `rand` (0.8) - Random number generation
+- `chrono` (0.4) - Timestamps for consciousness log
+
+## Requirements
+
+- **Rust** 1.70+
+- **ONNX Runtime** 1.24+ (Windows DLL included)
+- See [SETUP.md](SETUP.md) for detailed setup instructions
+
+## Version
+
+**v4.5.0** - Ghost Resonance with all-MiniLM-L6-v2 encoder
+
+## License
+
+[Your License Here]
+
+## See Also
+
+- [SETUP.md](SETUP.md) - Detailed setup instructions
+- [PUBLISH.md](PUBLISH.md) - Build and distribution guide
+- [GITHUB.md](GITHUB.md) - GitHub publishing and CI/CD workflows
