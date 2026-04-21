@@ -261,12 +261,29 @@ The whitelist focuses on semantically rich relationships:
 
 ### Download ConceptNet
 
-```bash
-# Download assertions (English + other languages, ~500MB)
-wget https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz
+**Direct Download Link:**
+```
+https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz
+```
 
-# Extract
-gunzip conceptnet-assertions-5.7.0.csv.gz
+**Download and extract it:**
+
+```powershell
+# Download using curl (Windows 10+)
+curl -L -o conceptnet.csv.gz "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"
+```
+
+**Extract** — Windows doesn't have gunzip natively, so either use 7-Zip (right-click → Extract) or Python:
+
+```powershell
+# Using Python:
+python -c "import gzip, shutil; shutil.copyfileobj(gzip.open('conceptnet.csv.gz'), open('conceptnet.csv','wb'))"
+```
+
+It's about **1.2GB uncompressed**, 34 million edges. Start with a limit to test:
+
+```powershell
+.\target\release\feeder.exe --dataset conceptnet --file conceptnet.csv --limit 50000 --dry-run
 ```
 
 Source: https://conceptnet.io/downloads

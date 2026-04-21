@@ -178,17 +178,22 @@ Download the correct version from: https://github.com/microsoft/onnxruntime/rele
 
 The `feeder` binary shares the same ONNX Runtime requirements as the main `ghost` binary.
 
-### Downloading ConceptNet Dataset
+### Downloading Datasets
+
+#### ConceptNet (Recommended for General Knowledge)
+
+**Direct Link:** `https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz`
 
 ```powershell
 # Create data directory
 mkdir data
 
-# Download ConceptNet (~500MB gzipped, ~10GB uncompressed)
-Invoke-WebRequest -Uri "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz" -OutFile "data/conceptnet.csv.gz"
+# Download ConceptNet (~500MB gzipped, ~1.2GB uncompressed)
+curl -L -o "data\conceptnet.csv.gz" "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"
 
-# Extract (requires 7-Zip or similar)
-# Note: feeder_conceptnet works with uncompressed CSV
+# Extract using Python (Windows doesn't have gunzip)
+python -c "import gzip,shutil;shutil.copyfileobj(gzip.open('data\conceptnet.csv.gz','rb'),open('data\conceptnet.csv','wb'))"
+# Or use 7-Zip: right-click the .gz file → 7-Zip → Extract Here
 ```
 
 **Important:** The raw ConceptNet contains **34 million rows**. The dedicated `feeder_conceptnet` tool pre-filters aggressively before encoding.
@@ -397,6 +402,23 @@ Expected output:
 [SYSTEM] Model ready in 278.9562ms.
 
 >> 
+```
+
+## Dataset Sources
+
+| Dataset | Download | Size | Best For |
+|---------|----------|------|----------|
+| **ConceptNet** | `curl -L -o cn.csv.gz "https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz"` | ~500MB gzipped | General knowledge |
+| **SQuAD 2.0** | `curl -L -o squad.json "https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v2.0.json"` | ~36MB | Q&A pairs |
+| **WordNet** | https://wordnet.princeton.edu/download | Varies | Lexical relationships |
+
+**Extraction helpers:**
+```powershell
+# .gz files — use Python or 7-Zip
+python -c "import gzip,shutil;shutil.copyfileobj(gzip.open('f.csv.gz'),open('f.csv','wb'))"
+
+# .zip files — use PowerShell
+Expand-Archive data.zip -DestinationPath data\
 ```
 
 ## Next Steps
