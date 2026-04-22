@@ -279,7 +279,14 @@
         .threat-title { font-size: 0.65rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
         .threat-value { font-size: 1rem; font-weight: 800; }
         .threat-bar { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
-        .threat-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; background: linear-gradient(90deg, var(--green), var(--yellow), var(--red)); }
+        .threat-fill { 
+            height: 100%; 
+            border-radius: 5px; 
+            transition: width 0.5s ease, background-color 0.3s ease; 
+        }
+        .threat-fill.green { background: var(--green); }
+        .threat-fill.amber { background: var(--yellow); }
+        .threat-fill.red { background: var(--red); }
         .threat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.5rem; }
         .threat-stat { text-align: center; padding: 0.3rem; background: var(--bg); border-radius: 4px; }
         .threat-stat-val { font-size: 0.85rem; font-weight: 700; color: var(--cyan); }
@@ -994,6 +1001,7 @@
         
         // GHOST Predictive Gauge state
         let ghostPredictiveThreat = 0; // 0-100% based on AI analysis
+        let intelLogStarted = false;
         
         function updateGhost(state, cycleNum) {
             const states = ghostStates[state] || ['Analyzing...'];
@@ -1088,15 +1096,46 @@
             while (log.children.length > 8) log.removeChild(log.lastChild);
         }
         
+        // Initialize intel log with first entry
+        function initIntelLog() {
+            const log = document.getElementById('intelLog');
+            log.innerHTML = `
+                <div class="intel-entry">
+                    <span class="intel-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</span>
+                    <span class="intel-text intel-match">GHOST C2 initialized - 192-D manifold ready</span>
+                </div>
+            `;
+            intelLogStarted = true;
+        }
+        
         function updateThreatMeter(res) {
             const fill = document.getElementById('threatFill');
             const text = document.getElementById('threatText');
             fill.style.width = Math.max(res * 100, 10) + '%';
             
-            if (res > 0.90) { text.textContent = 'RED'; text.style.color = 'var(--red)'; }
-            else if (res > 0.80) { text.textContent = 'AMBER'; text.style.color = 'var(--yellow)'; }
-            else if (res > 0.70) { text.textContent = 'YELLOW'; text.style.color = 'var(--yellow)'; }
-            else { text.textContent = 'GREEN'; text.style.color = 'var(--green)'; }
+            // Remove old classes
+            fill.classList.remove('green', 'amber', 'red');
+            
+            if (res > 0.90) { 
+                text.textContent = 'RED'; 
+                text.style.color = 'var(--red)'; 
+                fill.classList.add('red');
+            }
+            else if (res > 0.80) { 
+                text.textContent = 'AMBER'; 
+                text.style.color = 'var(--yellow)'; 
+                fill.classList.add('amber');
+            }
+            else if (res > 0.70) { 
+                text.textContent = 'YELLOW'; 
+                text.style.color = 'var(--yellow)'; 
+                fill.classList.add('amber');
+            }
+            else { 
+                text.textContent = 'GREEN'; 
+                text.style.color = 'var(--green)'; 
+                fill.classList.add('green');
+            }
         }
         
         function updateStats() {
