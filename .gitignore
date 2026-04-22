@@ -51,6 +51,7 @@ src/*
 
 # Dashboard module - Web interface
 !src/dashboard/
+!src/bin/dashboard/
 
 # Shared modules
 !src/lib.rs

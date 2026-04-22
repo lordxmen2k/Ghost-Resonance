@@ -53,7 +53,8 @@ tokio = { version = "1.35", features = ["full"], optional = true }
 tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3", optional = true }
 futures-util = { version = "0.3", optional = true }
+tower-http = { version = "0.6", features = ["fs"], optional = true }
 
 [features]
 default = []
-dashboard = ["axum", "tokio", "tracing", "tracing-subscriber", "futures-util"]
+dashboard = ["axum", "tokio", "tracing", "tracing-subscriber", "futures-util", "tower-http"]
