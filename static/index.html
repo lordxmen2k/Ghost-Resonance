@@ -1717,7 +1717,8 @@
             }
             
             entry.className = entryClass;
-            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + textContent + '</span>';
+            const cleanTextContent = (textContent || '').trim();
+            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + cleanTextContent + '</span>';
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 15) log.removeChild(log.lastChild);
         }
@@ -1764,7 +1765,8 @@
             }
             
             entry.className = entryClass;
-            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + textContent + '</span>';
+            const cleanTextContent = (textContent || '').trim();
+            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + cleanTextContent + '</span>';
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 15) log.removeChild(log.lastChild);
         }
