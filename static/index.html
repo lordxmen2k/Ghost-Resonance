@@ -959,7 +959,8 @@
                     }
                 }
                 // Parse CINEMATIC ANALYSIS messages from GHOST (the good stuff!)
-                if (data.source === 'Analysis' && msg) {
+                // Backend sends 'component', frontend was incorrectly checking 'source'
+                if (data.component === 'Analysis' && msg) {
                     addCinematicAnalysis(msg);
                 }
             };
