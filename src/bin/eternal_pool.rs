@@ -467,8 +467,17 @@ impl EternalPool {
         use rand::seq::SliceRandom;
         let mut rng = rand::thread_rng();
         
-        // Only generate insights periodically to avoid spam
-        if rng.gen_bool(0.8) {
+        // Generate insights frequently for high-value events, occasionally for routine
+        // High resonance (>0.85) always generates insights, routine is probabilistic
+        let should_generate = if resonance > 0.85 {
+            true  // Always analyze critical events
+        } else if resonance > 0.70 {
+            rng.gen_bool(0.7)  // 70% chance for elevated events
+        } else {
+            rng.gen_bool(0.2)  // 20% chance for routine events
+        };
+        
+        if !should_generate {
             return;
         }
         
