@@ -230,16 +230,27 @@ impl EventProcessor {
     }
     
     /// Process incoming event from stream feeder
+    /// Handles both new ACLED format (event_id_cnty) and old format (event_id)
     pub async fn process_event(&self, event_json: Value) -> Result<ProcessedResult, String> {
-        // Extract event fields
-        let event_id = event_json["event_id"].as_str()
+        // Extract event fields - support both old and new ACLED field names
+        let event_id = event_json["event_id_cnty"].as_str()
+            .or_else(|| event_json["event_id"].as_str())
             .unwrap_or("UNKNOWN")
             .to_string();
         let event_type = event_json["event_type"].as_str()
             .unwrap_or("Unknown")
             .to_string();
+        let sub_event_type = event_json["sub_event_type"].as_str()
+            .unwrap_or("")
+            .to_string();
         let country = event_json["country"].as_str()
             .unwrap_or("Unknown")
+            .to_string();
+        let admin1 = event_json["admin1"].as_str()
+            .unwrap_or("")
+            .to_string();
+        let actor1 = event_json["actor1"].as_str()
+            .unwrap_or("")
             .to_string();
         let notes = event_json["notes"].as_str()
             .unwrap_or("")
@@ -248,18 +259,30 @@ impl EventProcessor {
         let longitude = event_json["longitude"].as_f64();
         let fatalities = event_json["fatalities"].as_u64().map(|f| f as u32);
         
-        // Create question/answer format for encoding
-        let question = format!("{} incident in {}", event_type, country);
+        // Create rich question/answer format for encoding with ACLED fields
+        let question = format!("{} - {} in {}, {}", 
+            event_type, 
+            if sub_event_type.is_empty() { "incident" } else { &sub_event_type },
+            country, 
+            admin1
+        );
+        
         let answer = if notes.is_empty() {
-            format!("Event {}", event_id)
+            format!("Event {} involving {}. Fatalities: {:?}. Location: {:?}, {:?}", 
+                event_id, actor1, fatalities, latitude, longitude)
         } else {
-            notes.clone()
+            format!("{}. Actor: {}. Location: {}, {}.", notes, actor1, country, admin1)
         };
         
         // ENCODE TO 192-D VECTOR (REAL GHOST ENCODING)
-        let vector = encode_text(&format!("{} {}", question, answer));
+        // Include all relevant fields for semantic encoding
+        let encoding_text = format!(
+            "{} {} {} {} {:?} {:?}", 
+            event_type, sub_event_type, country, admin1, actor1, notes
+        );
+        let vector = encode_text(&encoding_text);
         
-        // Create fact
+        // Create fact with ACLED metadata
         let mut fact = Fact::from_complex_vector(&question, &answer, &vector);
         fact.event_id = Some(event_id.clone());
         fact.event_date = event_json["event_date"].as_str().map(|s| s.to_string());

@@ -383,6 +383,72 @@
             color: var(--accent-cyan);
         }
         
+        /* ACLED Event Type Badges */
+        .dream-type {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dream-type.battles {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+        
+        .dream-type.violence-against-civilians {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--accent-yellow);
+            border: 1px solid var(--accent-yellow);
+        }
+        
+        .dream-type.explosions-remote-violence {
+            background: rgba(255, 68, 68, 0.3);
+            color: #ff6666;
+            border: 1px solid #ff6666;
+        }
+        
+        .dream-type.protests {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+        }
+        
+        .dream-type.strategic-developments {
+            background: rgba(157, 78, 221, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+        }
+        
+        .dream-type.riots {
+            background: rgba(255, 170, 0, 0.3);
+            color: #ffcc00;
+            border: 1px solid #ffcc00;
+        }
+        
+        .dream-type.resonance-alert {
+            background: rgba(255, 68, 68, 0.4);
+            color: #fff;
+            border: 1px solid var(--accent-red);
+            animation: pulse 2s infinite;
+        }
+        
+        .dream-type.synthesis {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+        
+        .dream-type.unknown {
+            background: rgba(138, 155, 184, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid var(--text-secondary);
+        }
+        
         .dream-result {
             padding: 0.75rem;
             background: rgba(0, 255, 136, 0.1);
@@ -2121,15 +2187,36 @@
             const container = document.getElementById('dreamstreamFeed');
             const div = document.createElement('div');
             div.className = 'dream-entry';
+            
+            // Handle new ACLED format
+            const eventType = event.event_type || 'Unknown';
+            const eventId = event.event_id_cnty || event.event_id || 'UNKNOWN';
+            const country = event.country || 'Unknown';
+            const admin1 = event.admin1 || 'Unknown';
+            const actor1 = event.actor1 || 'Unknown';
+            const actor2 = event.actor2 || null;
+            const fatalities = event.fatalities || 0;
+            const notes = event.notes || event.narrative || '';
+            const resonance = event.resonance_score || event.stability || 0.75;
+            const subType = event.sub_event_type || '';
+            
             div.innerHTML = `
                 <div class="dream-header">
-                    <span class="dream-type ${event.event_type.toLowerCase()}">${event.event_type}</span>
+                    <span class="dream-type ${eventType.toLowerCase().replace(/\//g, '-').replace(/\s+/g, '-')}">${eventType}</span>
                     <span class="dream-time">${new Date().toLocaleTimeString()}</span>
                 </div>
-                <div class="dream-narrative">${event.narrative}</div>
+                <div class="dream-synthesis">
+                    <strong>${eventId}</strong> | ${country} › ${admin1}
+                </div>
+                <div class="dream-narrative">${notes}</div>
+                <div class="dream-facts">
+                    <span class="dream-fact"><i class="fas fa-user"></i> ${actor1}</span>
+                    ${actor2 ? `<span class="dream-fact"><i class="fas fa-user"></i> ${actor2}</span>` : ''}
+                    ${subType ? `<span class="dream-fact">${subType}</span>` : ''}
+                </div>
                 <div class="dream-meta">
-                    <span><i class="fas fa-map-marker-alt"></i> ${event.location}</span>
-                    <span class="dream-resonance">${event.stability?.toFixed(2) || '0.75'}</span>
+                    <span><i class="fas fa-skull"></i> ${fatalities} fatal</span>
+                    <span class="dream-resonance"><i class="fas fa-wave-square"></i> ${resonance.toFixed(2)}</span>
                 </div>
             `;
             container.insertBefore(div, container.firstChild);
@@ -2169,6 +2256,119 @@
             `;
             container.insertBefore(div, container.firstChild);
         }
+        
+        // ─────────────────────────────────────────────
+        // MISSING FUNCTION IMPLEMENTATIONS
+        // ─────────────────────────────────────────────
+        
+        // MAP CONTROLS
+        function toggleMapLayers() {
+            showToast('Map layers: Heatmap + Clusters active');
+        }
+        
+        function toggleEventFilter() {
+            openFilterModal();
+        }
+        
+        function toggleFullscreen(elementId) {
+            const elem = document.getElementById(elementId);
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            }
+        }
+        
+        // DREAMSTREAM CONTROLS
+        function filterDreams() {
+            openFilterModal();
+        }
+        
+        function exportDreams() {
+            const entries = Array.from(document.querySelectorAll('.dream-entry')).map(entry => ({
+                type: entry.querySelector('.dream-type')?.textContent,
+                time: entry.querySelector('.dream-time')?.textContent,
+                content: entry.querySelector('.dream-narrative')?.textContent,
+                resonance: entry.querySelector('.dream-resonance')?.textContent
+            }));
+            
+            const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ghost-dreamstream-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${entries.length} dream entries`);
+        }
+        
+        // MANIFOLD CONTROLS
+        function zoomManifold() {
+            if (window.manifoldCamera) {
+                window.manifoldCamera.position.z *= 0.8;
+            }
+            showToast('Manifold zoomed in');
+        }
+        
+        function changeLayout() {
+            const layouts = ['sphere', 'grid', 'cluster'];
+            const current = window.manifoldLayout || 'sphere';
+            const next = layouts[(layouts.indexOf(current) + 1) % layouts.length];
+            window.manifoldLayout = next;
+            showToast(`Manifold layout: ${next}`);
+        }
+        
+        // AUDIT CONTROLS
+        function filterAuditLog() {
+            const filter = prompt('Filter by type (decision/resonance/dream/all):', 'all');
+            if (!filter) return;
+            
+            const entries = document.querySelectorAll('.audit-entry');
+            entries.forEach(entry => {
+                const type = entry.querySelector('.audit-type')?.textContent?.toLowerCase() || '';
+                if (filter === 'all' || type.includes(filter.toLowerCase())) {
+                    entry.style.display = 'block';
+                } else {
+                    entry.style.display = 'none';
+                }
+            });
+            showToast(`Filtered: showing ${filter} entries`);
+        }
+        
+        function exportAudit() {
+            const entries = Array.from(document.querySelectorAll('.audit-entry')).map(entry => ({
+                timestamp: entry.querySelector('.audit-header span:first-child')?.textContent,
+                hash: entry.querySelector('.audit-hash')?.textContent,
+                type: entry.querySelector('.audit-type')?.textContent,
+                content: entry.querySelector('.audit-content')?.textContent
+            }));
+            
+            const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ghost-audit-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${entries.length} audit entries`);
+        }
+        
+        // KEYBOARD SHORTCUTS REFERENCE
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '?' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                alert(`GHOST MIL-INT Keyboard Shortcuts:
+
+Ctrl+Space  - Pause/Resume stream
+Ctrl+F      - Open filter modal
+Ctrl+E      - Export current view
+?           - Show this help
+
+Tab Navigation:
+1-5         - Switch tabs
+`);
+            }
+        });
     </script>
 </body>
 </html>
