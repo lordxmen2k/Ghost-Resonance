@@ -267,10 +267,12 @@
             flex: 1.8; 
             min-height: 0;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
         .feed { 
-            height: 100%; 
-            max-height: 100%;
+            flex: 1;
+            min-height: 0;
             overflow-y: auto; 
             font-size: 0.85rem;
         }
@@ -502,14 +504,28 @@
             min-height: 0;
             overflow: hidden;
             padding: 0.6rem;
+            display: flex;
+            flex-direction: column;
         }
         .intel-log { 
-            height: 100%; 
+            flex: 1;
+            min-height: 0;
             overflow-y: auto; 
             font-size: 0.75rem;
             font-family: 'Rajdhani', monospace;
             font-weight: 500;
             letter-spacing: 0.5px;
+            scroll-behavior: smooth;
+        }
+        .intel-log::-webkit-scrollbar {
+            width: 4px;
+        }
+        .intel-log::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .intel-log::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 2px;
         }
         .intel-entry { 
             padding: 0.25rem 0; 
@@ -630,9 +646,9 @@
         .threat-fill.amber { background: var(--yellow); }
         .threat-fill.red { background: var(--red); }
         .threat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.5rem; }
-        .threat-stat { text-align: center; padding: 0.3rem; background: var(--bg); border-radius: 4px; }
-        .threat-stat-val { font-size: 0.85rem; font-weight: 700; color: var(--cyan); }
-        .threat-stat-label { font-size: 0.5rem; color: var(--dim); text-transform: uppercase; }
+        .threat-stat { text-align: center; padding: 0.4rem; background: var(--bg); border-radius: 4px; }
+        .threat-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--cyan); font-family: 'Orbitron', sans-serif; }
+        .threat-stat-label { font-size: 0.7rem; color: var(--dim); text-transform: uppercase; font-family: 'Rajdhani', sans-serif; letter-spacing: 0.5px; }
         
         /* RIGHT COLUMN: Fixed ratio */
         .watches-card { 
@@ -1825,7 +1841,12 @@
         }
         
         function addToLog(type, title, details, res) {
-            importantEvents.push({ time: new Date(), type, title, details, resonance: res });
+            // Add new event to BEGINNING of array (newest first)
+            importantEvents.unshift({ time: new Date(), type, title, details, resonance: res });
+            // Keep only last 100 events to prevent memory bloat
+            if (importantEvents.length > 100) {
+                importantEvents = importantEvents.slice(0, 100);
+            }
             
             const log = document.getElementById('eventLog');
             if (log.children.length === 1 && log.children[0].textContent.includes('No events')) {
@@ -1855,6 +1876,7 @@
         }
         
         function exportLog() {
+            // importantEvents now has newest first (unshift), so take first 50
             const eventsHtml = importantEvents.slice(0, 50).map(e => `
                 <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td class="${e.resonance > 0.85 ? 'resonance-high' : e.resonance > 0.65 ? 'resonance-med' : 'resonance-low'}">${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
