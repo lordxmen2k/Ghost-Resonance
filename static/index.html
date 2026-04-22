@@ -830,6 +830,59 @@
             font-size: 0.8rem;
             color: var(--accent-yellow);
         }
+        
+        /* Live Logs Panel */
+        .logs-container {
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.8rem;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+        
+        .log-entry {
+            padding: 0.4rem 0.6rem;
+            margin-bottom: 0.25rem;
+            border-radius: 4px;
+            display: grid;
+            grid-template-columns: 80px 60px 120px 1fr;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .log-entry:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .log-time {
+            color: #666;
+            font-size: 0.75rem;
+        }
+        
+        .log-level {
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .log-level.INFO { background: rgba(0, 212, 255, 0.2); color: var(--accent-cyan); }
+        .log-level.WARN { background: rgba(255, 170, 0, 0.2); color: var(--accent-yellow); }
+        .log-level.ERROR { background: rgba(255, 68, 68, 0.2); color: var(--accent-red); }
+        .log-level.DEBUG { background: rgba(138, 155, 184, 0.2); color: var(--text-secondary); }
+        
+        .log-component {
+            color: var(--accent-purple);
+            font-size: 0.75rem;
+        }
+        
+        .log-message {
+            color: var(--text-primary);
+            word-break: break-word;
+        }
     </style>
 </head>
 <body>
@@ -883,6 +936,9 @@
         <button onclick="showView('audit')">
             <i class="fas fa-shield-alt"></i> C2 Audit
         </button>
+        <button onclick="showView('logs')">
+            <i class="fas fa-terminal"></i> Live Logs
+        </button>
         <button onclick="showView('settings')">
             <i class="fas fa-cog"></i> Settings
         </button>
@@ -933,7 +989,7 @@
                     <div class="pipeline-label">
                         <i class="fas fa-layer-group"></i> Manifold Size
                     </div>
-                    <div class="pipeline-value good" id="manifoldSize">1,247,893</div>
+                    <div class="pipeline-value good" id="manifoldSize">--</div>
                 </div>
                 <div class="progress-container">
                     <div class="progress-bar">
@@ -945,7 +1001,7 @@
                     <div class="pipeline-label">
                         <i class="fas fa-thermometer-half"></i> Entropy
                     </div>
-                    <div class="pipeline-value good" id="entropyValue">0.32</div>
+                    <div class="pipeline-value good" id="entropyValue">--</div>
                 </div>
                 <div class="progress-container">
                     <div class="progress-bar">
@@ -957,7 +1013,7 @@
                     <div class="pipeline-label">
                         <i class="fas fa-anchor"></i> Avg Stability
                     </div>
-                    <div class="pipeline-value good" id="stabilityValue">0.74</div>
+                    <div class="pipeline-value good" id="stabilityValue">--</div>
                 </div>
                 <div class="progress-container">
                     <div class="progress-bar">
@@ -969,14 +1025,14 @@
                     <div class="pipeline-label">
                         <i class="fas fa-clock"></i> Data Freshness
                     </div>
-                    <div class="pipeline-value good" id="freshnessValue">2 days</div>
+                    <div class="pipeline-value good" id="freshnessValue">--</div>
                 </div>
                 
                 <div class="pipeline-item" style="margin-top: 1rem;">
                     <div class="pipeline-label">
                         <i class="fas fa-cloud"></i> Dream Abstraction
                     </div>
-                    <div class="pipeline-value warning" id="abstractionValue">0.68</div>
+                    <div class="pipeline-value warning" id="abstractionValue">--</div>
                 </div>
                 <div class="progress-container">
                     <div class="progress-bar">
@@ -1243,7 +1299,34 @@
                         <div class="pipeline-label">
                             <i class="fas fa-network-wired"></i> Network
                         </div>
-                        <div class="pipeline-value good">12 MB/s</div>
+                        <div class="pipeline-value good" id="networkValue">--</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Live System Logs -->
+            <div class="panel" id="logsPanel" style="display: none;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fas fa-terminal"></i> Live System Logs
+                    </div>
+                    <div class="panel-actions">
+                        <button class="panel-btn" onclick="clearLogs()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button class="panel-btn" onclick="downloadLogs()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="logs-container" id="logsContainer">
+                        <div class="log-entry info">
+                            <span class="log-time">--:--:--</span>
+                            <span class="log-level">INFO</span>
+                            <span class="log-component">System</span>
+                            <span class="log-message">Connecting to live log stream...</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1267,6 +1350,7 @@
                 document.getElementById('loginModal').classList.add('hidden');
                 isLoggedIn = true;
                 connectWebSocket();
+                connectLogsWebSocket();
                 startSimulation();
             }
         }
@@ -1358,26 +1442,57 @@
             document.getElementById('cycleCount').textContent = (data.cycle || cycle).toLocaleString();
         }
         
-        // Simulation for demo
+        // REAL DATA FETCHING - NO SIMULATION
         function startSimulation() {
-            setInterval(() => {
-                if (!streamPaused) {
-                    const states = ['PERCEPTION', 'DREAMING', 'REFLECTION', 'DEEP_DREAM', 'CONSOLIDATION', 'QUESTIONING'];
-                    const state = states[Math.floor(Math.random() * states.length)];
-                    
-                    addStreamEntry({
-                        timestamp: new Date().toISOString(),
-                        state: state,
-                        cycle: ++cycle
-                    });
-                }
-            }, 2000);
+            // Fetch real system stats every 2 seconds
+            setInterval(fetchRealStats, 2000);
+            fetchRealStats(); // Initial fetch
             
-            // Update metrics periodically
-            setInterval(() => {
+            // Fetch consciousness stream from WebSocket
+            connectWebSocket();
+        }
+        
+        // Fetch real system statistics from API
+        async function fetchRealStats() {
+            try {
+                const response = await fetch('/api/v1/system/stats');
+                if (!response.ok) throw new Error('Failed to fetch stats');
+                const data = await response.json();
+                
+                // Update cycle count
+                document.getElementById('cycleCount').textContent = 
+                    data.consciousness.current_cycle.toLocaleString();
+                
+                // Update manifold size
+                const totalFacts = data.manifold.total_facts;
+                document.getElementById('manifoldSize').textContent = 
+                    totalFacts >= 1000000 
+                        ? (totalFacts / 1000000).toFixed(2) + 'M'
+                        : totalFacts.toLocaleString();
+                
+                // Update stability
+                document.getElementById('stabilityValue').textContent = 
+                    data.manifold.average_stability.toFixed(2);
+                
+                // Update metrics
                 document.getElementById('queryCount').textContent = 
-                    (1247 + Math.floor(Math.random() * 50)).toLocaleString();
-            }, 5000);
+                    data.consciousness.dreams_generated.toLocaleString();
+                document.getElementById('resonanceCount').textContent = 
+                    (data.manifold.average_stability * 100).toFixed(1) + '%';
+                
+                // Update state
+                const stateName = document.getElementById('stateName');
+                const stateIcon = document.getElementById('stateIcon');
+                const consciousnessState = data.consciousness.state;
+                
+                if (stateName && stateIcon) {
+                    stateName.textContent = consciousnessState;
+                    stateIcon.className = 'state-icon ' + consciousnessState.toLowerCase().replace('_', '-');
+                }
+                
+            } catch (err) {
+                console.error('[SYSTEM] Failed to fetch stats:', err);
+            }
         }
         
         // Control functions
@@ -1429,9 +1544,91 @@
 - Status: OPERATIONAL`);
         }
         
+        // Logs WebSocket
+        let logsWs = null;
+        
+        function connectLogsWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            logsWs = new WebSocket(`${protocol}//${window.location.host}/api/v1/stream/logs`);
+            
+            logsWs.onopen = () => {
+                console.log('[LOGS] Connected to live log stream');
+                addLogEntry({
+                    timestamp: new Date().toISOString(),
+                    level: 'INFO',
+                    component: 'WebSocket',
+                    message: 'Connected to live log stream'
+                });
+            };
+            
+            logsWs.onmessage = (event) => {
+                const log = JSON.parse(event.data);
+                addLogEntry(log);
+            };
+            
+            logsWs.onerror = (error) => {
+                console.error('[LOGS] Error:', error);
+            };
+            
+            logsWs.onclose = () => {
+                console.log('[LOGS] Disconnected, reconnecting...');
+                setTimeout(connectLogsWebSocket, 5000);
+            };
+        }
+        
+        function addLogEntry(log) {
+            const container = document.getElementById('logsContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${log.level.toLowerCase()}`;
+            
+            const time = new Date(log.timestamp).toLocaleTimeString();
+            
+            entry.innerHTML = `
+                <span class="log-time">${time}</span>
+                <span class="log-level ${log.level}">${log.level}</span>
+                <span class="log-component">${log.component}</span>
+                <span class="log-message">${log.message}</span>
+            `;
+            
+            container.insertBefore(entry, container.firstChild);
+            
+            // Keep only last 500 entries
+            while (container.children.length > 500) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        function clearLogs() {
+            document.getElementById('logsContainer').innerHTML = '';
+        }
+        
+        function downloadLogs() {
+            const entries = Array.from(document.querySelectorAll('.log-entry')).map(entry => ({
+                time: entry.querySelector('.log-time')?.textContent,
+                level: entry.querySelector('.log-level')?.textContent,
+                component: entry.querySelector('.log-component')?.textContent,
+                message: entry.querySelector('.log-message')?.textContent
+            }));
+            
+            const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ghost-logs-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
         function showView(view) {
             document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
+            
+            // Show/hide logs panel
+            const logsPanel = document.getElementById('logsPanel');
+            if (logsPanel) {
+                logsPanel.style.display = view === 'logs' ? 'block' : 'none';
+            }
+            
             console.log('Switching to view:', view);
         }
         
