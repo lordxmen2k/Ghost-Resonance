@@ -9,12 +9,69 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --bg: #0a0a0f; --panel: #12121a; --border: #1a1a2e;
-            --cyan: #00d4ff; --green: #00ff88; --yellow: #ffaa00; --red: #ff4444; --purple: #9d4edd;
-            --text: #e0e0e0; --dim: #6a7b98;
+            /* Minority Report Glass Theme */
+            --bg: rgba(10, 20, 40, 0.3);
+            --panel: rgba(16, 30, 60, 0.4);
+            --panel-glow: rgba(0, 212, 255, 0.1);
+            --border: rgba(0, 212, 255, 0.3);
+            --border-glow: rgba(0, 212, 255, 0.6);
+            --cyan: #00d4ff;
+            --green: #00ff88;
+            --yellow: #ffaa00;
+            --red: #ff3860;
+            --purple: #b056ff;
+            --text: #e0f7ff;
+            --dim: rgba(200, 230, 255, 0.5);
+            --glass-bg: rgba(10, 30, 60, 0.25);
+            --glass-border: rgba(0, 212, 255, 0.2);
         }
         html, body { height: 100%; overflow: hidden; }
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(0, 100, 150, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 150, 200, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(10, 30, 60, 0.9) 0%, rgba(5, 15, 30, 1) 100%);
+            color: var(--text);
+            position: relative;
+        }
+        
+        /* Animated grid background like Minority Report */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Floating particles */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.1) 0%, transparent 2px),
+                radial-gradient(circle at 70% 60%, rgba(0, 212, 255, 0.08) 0%, transparent 1.5px),
+                radial-gradient(circle at 40% 80%, rgba(0, 212, 255, 0.06) 0%, transparent 1px);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
         
         /* Login Modal */
         .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: flex; justify-content: center; align-items: center; z-index: 10000; }
@@ -24,8 +81,19 @@
         .login-box button { width: 100%; padding: 1rem; background: linear-gradient(135deg, var(--cyan), #0099cc); border: none; color: var(--bg); font-weight: bold; border-radius: 8px; cursor: pointer; }
         .hidden { display: none !important; }
         
-        /* Header - Compact */
-        .header { background: linear-gradient(180deg, var(--panel), var(--bg)); border-bottom: 2px solid var(--cyan); padding: 0.5rem 1.5rem; display: flex; justify-content: space-between; align-items: center; height: 50px; }
+        /* Header - Glass Effect */
+        .header { 
+            background: rgba(10, 30, 60, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.4);
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 50px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
         .header h1 { color: var(--cyan); font-size: 1.2rem; letter-spacing: 3px; font-weight: 800; }
         .live { display: flex; align-items: center; gap: 0.4rem; color: var(--green); font-size: 0.8rem; font-weight: 600; }
         .live-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
@@ -52,18 +120,35 @@
             overflow: hidden;
         }
         
-        /* Cards - Compact */
+        /* Cards - Glass Morphism Minority Report Style */
         .card { 
-            background: linear-gradient(180deg, var(--panel), rgba(18,18,26,0.8)); 
-            border: 1px solid var(--border); 
-            border-radius: 8px; 
-            padding: 0.75rem; 
-            display: flex; 
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem;
+            display: flex;
             flex-direction: column;
             flex: 1;
             min-height: 0;
             max-height: 100%;
             overflow: hidden;
+            box-shadow: 
+                0 4px 24px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 20px rgba(0, 212, 255, 0.1);
+            position: relative;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
         }
         .card-title { 
             color: var(--cyan); 
@@ -945,7 +1030,7 @@
                 if (msg.includes('ALERT:')) {
                     parseAlert(msg);
                 }
-                // Parse REAL intelligence metrics from server
+                // Parse REAL intelligence metrics from server - now with cinematic styling
                 if (msg.includes('INTEL:')) {
                     const match = msg.match(/INTEL: connections=(\d+), actors=(\d+), clusters=(\d+), matches=(\d+), avg_res=([\d.]+)%, trend=([\d.+-]+)%/);
                     if (match) {
@@ -955,7 +1040,8 @@
                         realMetrics.matches = parseInt(match[4]);
                         realMetrics.avgRes = parseFloat(match[5]);
                         realMetrics.trend = parseFloat(match[6]);
-                        addRealIntelLog();
+                        // Convert boring INTEL to cinematic display
+                        addCinematicIntelLog(realMetrics);
                     }
                 }
                 // Parse CINEMATIC ANALYSIS messages from GHOST (the good stuff!)
@@ -1138,6 +1224,65 @@
             }
         }
         
+        // Convert boring INTEL metrics into cinematic Minority Report display
+        function addCinematicIntelLog(metrics) {
+            const log = document.getElementById('intelLog');
+            if (!log) return;
+            
+            // Generate cinematic message based on metrics
+            let intelText = '';
+            let typeClass = 'analysis-insight';
+            let entryClass = 'intel-entry';
+            
+            // Priority: Critical alerts first
+            if (metrics.matches > 0 && metrics.matches % 5 === 0) {
+                intelText = `⚠️ THREAT ESCALATION: ${metrics.matches} high-resonance signatures detected across AO`;
+                typeClass = 'analysis-critical';
+                entryClass = 'intel-entry holographic-entry';
+            } else if (metrics.matches > 0 && metrics.matches % 3 === 0) {
+                intelText = `🎯 PATTERN ALERT: ${metrics.matches} threat signatures exceed baseline threshold`;
+                typeClass = 'analysis-warning';
+                entryClass = 'intel-entry';
+            } else if (metrics.clusters >= 3) {
+                intelText = `🌐 CLUSTER DETECTED: ${metrics.clusters} temporal concentrations in ${metrics.actors} actor network`;
+                typeClass = 'analysis-network';
+            } else if (metrics.trend > 10) {
+                intelText = `📈 RESONANCE SURGE: +${metrics.trend.toFixed(1)}% elevation across manifold topology`;
+                typeClass = 'analysis-warning';
+            } else if (metrics.trend < -10) {
+                intelText = `📉 RESONANCE DECLINE: ${metrics.trend.toFixed(1)}% reduction - threat dissipation detected`;
+                typeClass = 'analysis-insight';
+            } else if (metrics.connections > 1000 && metrics.connections % 500 === 0) {
+                intelText = `🧠 MANIFOLD EXPANSION: ${metrics.connections.toLocaleString()} neural pathways active`;
+                typeClass = 'analysis-network';
+            } else {
+                // Rotating status messages for routine updates
+                const rotations = [
+                    `🔄 SCANNING: ${metrics.actors} actors mapped | ${metrics.clusters} clusters | ${metrics.matches} matches`,
+                    `📊 TOPOLOGY: ${metrics.connections.toLocaleString()} connections | ${metrics.avgRes.toFixed(1)}% avg resonance`,
+                    `🕸️  NETWORK: ${metrics.actors} nodes tracked across ${metrics.clusters} temporal groupings`,
+                    `🔍 ANALYSIS: ${metrics.matches} pattern hits | ${metrics.avgRes.toFixed(1)}% baseline stability`
+                ];
+                intelText = rotations[Math.floor(Date.now() / 5000) % rotations.length];
+                typeClass = 'analysis-insight';
+            }
+            
+            // Deduplication
+            if (intelText === lastIntelLog) return;
+            lastIntelLog = intelText;
+            
+            const entry = document.createElement('div');
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            entry.className = entryClass;
+            entry.innerHTML = `
+                <span class="intel-time">${time}</span>
+                <span class="intel-text ${typeClass}">${intelText}</span>
+            `;
+            log.insertBefore(entry, log.firstChild);
+            while (log.children.length > 15) log.removeChild(log.lastChild);
+        }
+        
         // Add CINEMATIC ANALYSIS messages from GHOST manifold (Minority Report style)
         function addCinematicAnalysis(msg) {
             const log = document.getElementById('intelLog');
@@ -1170,76 +1315,6 @@
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 15) log.removeChild(log.lastChild);
         }
-        
-        // Add REAL intelligence log from server metrics
-        function addRealIntelLog() {
-            const log = document.getElementById('intelLog');
-            if (!log) return;
-            if (log.children.length === 1 && log.children[0].textContent.includes('Waiting')) {
-                log.innerHTML = '';
-            }
-            
-            // Generate real analysis text based on actual metrics
-            let intelText = '';
-            let type = 'match';
-            
-            if (realMetrics.matches > 0 && realMetrics.matches % 3 === 0) {
-                intelText = `⚠️ Pattern match: ${realMetrics.matches} high-resonance events detected`;
-                type = 'alert';
-            } else if (realMetrics.connections > 0) {
-                intelText = `Knowledge graph: ${realMetrics.connections.toLocaleString()} connected facts`;
-                type = 'pattern';
-            } else if (realMetrics.actors > 0) {
-                intelText = `Actor network: ${realMetrics.actors} unique threat actors mapped`;
-                type = 'match';
-            } else if (realMetrics.clusters > 0) {
-                intelText = `Temporal analysis: ${realMetrics.clusters} event clusters identified`;
-                type = 'pattern';
-            } else if (Math.abs(realMetrics.trend) > 5) {
-                const direction = realMetrics.trend > 0 ? '↑' : '↓';
-                intelText = `Resonance trend: ${direction} ${Math.abs(realMetrics.trend).toFixed(1)}% from baseline`;
-                type = realMetrics.trend > 0 ? 'alert' : 'match';
-            } else {
-                intelText = `Manifold scan: ${realMetrics.avgRes.toFixed(1)}% average resonance`;
-                type = 'match';
-            }
-            
-            // Deduplication - skip if same as last entry
-            if (intelText === lastIntelLog) return;
-            lastIntelLog = intelText;
-            
-            const entry = document.createElement('div');
-            entry.className = 'intel-entry';
-            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
-            
-            // Cinematic CSS class detection based on message content
-            let typeClass = type === 'alert' ? 'intel-alert' : type === 'pattern' ? 'intel-pattern' : 'intel-match';
-            let entryClass = 'intel-entry';
-            
-            // Apply Minority Report-style cinematic classes
-            if (intelText.includes('CRITICAL') || intelText.includes('⚠️') || intelText.includes('🔴') || intelText.includes('HIGH CONFIDENCE')) {
-                typeClass = 'analysis-critical';
-                entryClass = 'intel-entry holographic-entry';
-            } else if (intelText.includes('PATTERN') || intelText.includes('Network') || intelText.includes('correlation') || intelText.includes('🔗')) {
-                typeClass = 'analysis-warning';
-            } else if (intelText.includes('insight') || intelText.includes('detected') || intelText.includes('🔍') || intelText.includes('📊')) {
-                typeClass = 'analysis-insight';
-            } else if (intelText.includes('topology') || intelText.includes('vector') || intelText.includes('manifold') || intelText.includes('🧠')) {
-                typeClass = 'analysis-network';
-            } else if (intelText.includes('Predictive') || intelText.includes('probability') || intelText.includes('forecast') || intelText.includes('🔮')) {
-                typeClass = 'analysis-predictive';
-            }
-            
-            entry.className = entryClass;
-            entry.innerHTML = `
-                <span class="intel-time">${time}</span>
-                <span class="intel-text ${typeClass}">${intelText}</span>
-            `;
-            log.insertBefore(entry, log.firstChild);
-            while (log.children.length > 12) log.removeChild(log.lastChild);  // Keep more entries for cinematic effect
-        }
-        
-
         
         // Initialize intel log with first entries
         function initIntelLog() {
