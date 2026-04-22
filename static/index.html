@@ -1825,7 +1825,12 @@
         }
         
         function addToLog(type, title, details, res) {
-            importantEvents.push({ time: new Date(), type, title, details, resonance: res });
+            // Add new event to BEGINNING of array (newest first)
+            importantEvents.unshift({ time: new Date(), type, title, details, resonance: res });
+            // Keep only last 100 events to prevent memory bloat
+            if (importantEvents.length > 100) {
+                importantEvents = importantEvents.slice(0, 100);
+            }
             
             const log = document.getElementById('eventLog');
             if (log.children.length === 1 && log.children[0].textContent.includes('No events')) {
@@ -1855,6 +1860,7 @@
         }
         
         function exportLog() {
+            // importantEvents now has newest first (unshift), so take first 50
             const eventsHtml = importantEvents.slice(0, 50).map(e => `
                 <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td class="${e.resonance > 0.85 ? 'resonance-high' : e.resonance > 0.65 ? 'resonance-med' : 'resonance-low'}">${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
