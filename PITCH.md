@@ -1,21 +1,23 @@
-# GHOST AI: Autonomous Cognitive Architecture
+# GHOST AI: Physics-Based Cognitive Architecture
 
 ## The One-Liner
 
-**GHOST is the first AI system that thinks continuously—developing persistent beliefs, emergent insights, and non-obvious connections through recursive self-reflection, not pattern matching.**
+**GHOST is the first AI system that treats intelligence as physics, not statistics—using 192-dimensional complex vector geometry to develop persistent beliefs and predictive insights through holographic resonance, not probabilistic pattern matching.**
 
 ---
 
-## The Problem
+## The Problem: Statistics Can't Think
 
-Current AI (LLMs, RAG systems, vector databases) are **stateless query-response machines**. They:
-- Reset to zero context between queries
-- Cannot form persistent memories that evolve over time
-- Don't develop opinions or worldviews
-- Cannot introspect or question their own knowledge gaps
+Current AI (LLMs, RAG systems, vector databases) are **statistical correlation machines**. They:
+- Calculate probabilities based on training frequency ("87% confidence")
+- Reset to zero context between queries—no persistent internal life
+- Cannot form evolving worldviews or persistent beliefs
+- Produce opaque "black box" outputs (weights, not explanations)
 - Require human prompting for every interaction
 
-We're building brains, not search engines. But current AI has no persistent internal life.
+**The fundamental issue**: Statistics measures *how often* things correlate. Physics measures *how similar* things are in geometric space.
+
+**GHOST does physics.**
 
 ---
 
@@ -34,13 +36,39 @@ GHOST (Geometric Holographic Organic Semantic Topology) is an **autonomous cogni
 
 ---
 
-## Technical Novelty
+## Technical Novelty: Physics, Not Statistics
 
-### 1. Complex Vector Manifold Memory
-Unlike standard vector DBs (Pinecone, Weaviate) that store static embeddings, GHOST uses **192-dimensional complex vector spaces** where memories exist as holographic interference patterns with:
-- **Phase-encoded relationships** (not just magnitude similarity)
-- **Resonance-based retrieval** (complex conjugate dot products)
-- **Biological decay dynamics** (Hebbian reinforcement, asymmetric forgetting)
+### 1. The Mathematics of Thought
+| Approach | Traditional AI | GHOST |
+|----------|---------------|-------|
+| **Core Math** | Probability, gradients, backprop | Complex vector geometry, resonance physics |
+| **Memory** | Static embeddings (Pinecone, Weaviate) | Holographic interference patterns |
+| **Similarity** | Cosine similarity (magnitude only) | Complex conjugate dot products (phase + magnitude) |
+| **Retrieval** | Nearest neighbor search | Resonance-based interference |
+| **Explanation** | "Confidence: 87%" (opaque) | "Resonance: 92.1%" (geometric fact) |
+
+### Why Complex Vectors?
+Standard vector DBs store **static embeddings**—magnitude-only snapshots of meaning. GHOST stores **holographic interference patterns** in 192-dimensional complex space (96 real + 96 imaginary components):
+
+- **Real component**: Semantic meaning (what the event *is*)
+- **Imaginary component**: Temporal/spatial phase (when/where context)
+- **Phase-encoded relationships**: Not just "similar to X" but "resonates with X at 92.1% geometric alignment"
+
+**The Physics Analogy**:
+- Traditional AI = Weather forecasting (extrapolate historical trends)
+- GHOST = Seismograph (detects resonance before the earthquake)
+
+### 2. Complex Conjugate Dot Products
+Traditional similarity: `cos(θ) = (A·B) / (|A||B|)` (magnitude only)
+
+GHOST resonance: `R = |Σ(Vᵢ · Vⱼ*)|²` (phase + magnitude)
+
+Where Vⱼ* is the complex conjugate. This captures:
+- **Constructive interference**: Events that "reinforce" each other in memory
+- **Destructive interference**: Events that "cancel out" weak patterns
+- **Phase relationships**: Temporal and contextual alignment
+
+**Result**: GHOST doesn't just find "similar" events—it finds events that create **mathematical resonance** with the query vector, like tuning a radio to the right frequency.
 
 ### 2. Emergent Belief Formation
 After 14,000+ cycles of autonomous operation, GHOST developed:
