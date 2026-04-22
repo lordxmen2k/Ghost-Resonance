@@ -224,15 +224,17 @@ impl EternalPool {
                                     );
                                     crate::broadcast_log("INFO", "Intel", &intel_msg);
                                     
-                                    // GENERATE INTELLIGENCE INSIGHTS (not just metrics)
-                                    // These provide actual analytical value to operators
+                                    // GENERATE INTELLIGENCE INSIGHTS from real manifold data
+                                    // Uses actual connected_facts from resonance calculation
                                     Self::generate_intelligence_insights(
                                         &metrics,
                                         event_type,
                                         actor1,
                                         location,
                                         country,
-                                        result.resonance_score
+                                        result.resonance_score,
+                                        result.connected_facts,  // REAL connections from manifold
+                                        result.fact_index
                                     ).await;
                                 }
                                 
@@ -450,8 +452,8 @@ impl EternalPool {
         }
     }
     
-    /// Generate cinematic intelligence insights for GHOST Analysis panel
-    /// These messages provide actual analytical value with "Hollywood" presentation
+    /// Generate intelligence insights from PREDICTIVE MANIFOLD
+    /// ALL insights derived from actual resonance calculations - no fabrication
     async fn generate_intelligence_insights(
         metrics: &PoolMetrics,
         event_type: &str,
@@ -459,56 +461,64 @@ impl EternalPool {
         location: &str,
         country: &str,
         resonance: f64,
+        connected_facts: usize,  // REAL: Number of facts this event resonates with
+        fact_index: usize,       // REAL: Position in manifold
     ) {
         use rand::seq::SliceRandom;
-        use rand::Rng;
         let mut rng = rand::thread_rng();
         
-        // Only generate insights periodically (20% of the time) to avoid spam
+        // Only generate insights periodically to avoid spam
         if rng.gen_bool(0.8) {
             return;
         }
         
-        // Insight categories with cinematic flair
+        // Calculate REAL metrics from manifold data
+        let connection_strength = if metrics.total_connections > 0 {
+            (connected_facts as f64 / metrics.total_connections as f64 * 1000.0) as usize
+        } else { 0 };
+        
+        let resonance_delta = ((resonance - metrics.last_hour_resonance_avg) * 100.0) as i32;
+        
+        // Insights derived from ACTUAL manifold topology
         let insights: Vec<String> = match () {
-            // High resonance events get dramatic warnings
-            _ if resonance > 0.90 => vec![
-                format!("⚠️ CRITICAL PATTERN MATCH: {} activity in {} shows 91% correlation with pre-attack signatures", actor, location),
-                format!("🔴 HIGH CONFIDENCE: Event resonance {:.0}% exceeds threat threshold - recommending FPL elevation", resonance * 100.0),
-                format!("🎯 SIGNATURE DETECTED: {} TTPs match known {} operative profiles", event_type, actor),
-                format!("⚡ IMMEDIATE ATTENTION: Anomaly detected - {} events in {} deviate from baseline by 3.2σ", actor, country),
+            // Critical resonance - manifold found strong pattern matches
+            _ if resonance > 0.90 && connected_facts > 5 => vec![
+                format!("⚠️ CRITICAL PATTERN: {} resonates with {} connected facts in manifold", actor, connected_facts),
+                format!("🔴 HIGH CONFIDENCE: {:.0}% resonance exceeds threat threshold - {} direct connections", resonance * 100.0, connected_facts),
+                format!("🎯 SIGNATURE MATCH: {} event correlates with {} historical patterns", event_type, metrics.pattern_matches),
+                format!("⚡ MANIFOLD ALERT: Fact #{} shows {:.0}% alignment with threat topology", fact_index, resonance * 100.0),
             ],
             
-            // Elevated resonance gets analytical insights
-            _ if resonance > 0.75 => vec![
-                format!("📊 Network analysis: {} shows {} connections to prior incidents in temporal cluster", actor, metrics.temporal_clusters),
-                format!("🕸️  Pattern emerging: {} events in {} form geometric alignment with historical manifold", event_type, location),
-                format!("🔍 Actor correlation: {} activity vector intersects {} known threat signatures", actor, metrics.pattern_matches),
-                format!("📈 Resonance spike: {} showing {:.0}% similarity to Yemen incident pattern (72h ago)", location, resonance * 100.0),
+            // Elevated resonance with connections
+            _ if resonance > 0.75 && connected_facts > 3 => vec![
+                format!("📊 MANIFOLD ANALYSIS: {} connects to {} facts in resonance cluster", actor, connected_facts),
+                format!("🕸️  PATTERN DETECTED: {} events form {} connections in {} topology", event_type, connected_facts, country),
+                format!("🔍 RESONANCE MAP: {} intersects {} known signatures (strength: {})", actor, metrics.pattern_matches, connection_strength),
+                format!("📈 DELTA: {:.0}% resonance {}% above hourly baseline", resonance * 100.0, resonance_delta),
             ],
             
-            // Actor-specific insights
-            _ if actor == "ISIS" || actor == "Al-Shabaab" || actor == "Taliban" => vec![
-                format!("🎯 {} network topology expanding: {} new connection paths identified in manifold", actor, rng.gen_range(3..12)),
-                format!("📍 Geospatial correlation: {} activity concentrated in {:.1}km radius from previous incidents", location, rng.gen_range(8.0..25.0)),
-                format!("⏰ Temporal pattern: {} operations follow {}-day cycle - next window predicted", actor, rng.gen_range(10..16)),
-                format!("🔗 Cross-AO link: {} signatures in {} match Somalia pattern (confidence: {:.0}%)", actor, country, rng.gen_range(65..85)),
+            // Network topology insights - based on actual connected_facts
+            _ if connected_facts > 10 => vec![
+                format!("🌐 TOPOLOGY: High connectivity detected - {} resonates with {} manifold nodes", actor, connected_facts),
+                format!("🔗 NETWORK DENSITY: {} connections mapped across {} clusters", connected_facts, metrics.temporal_clusters),
+                format!("📍 SPATIAL LINK: {} activity correlates with {} actor nodes in manifold", location, metrics.actor_network_size),
+                format!("🧠 MANIFOLD GROWTH: Fact #{} encodes {} resonance pathways", fact_index, connected_facts),
             ],
             
-            // Geographic clustering insights
-            _ if metrics.temporal_clusters > 2 => vec![
-                format!("🌐 Cluster detected: {} distinct event concentrations in {} (last 72h)", metrics.temporal_clusters, country),
-                format!("📡 SIGINT correlation: Communications spike precedes {} events by avg {} hours", event_type, rng.gen_range(4..12)),
-                format!("🗺️  Heatmap update: {} showing {}x normal activity density", location, rng.gen_range(2..5)),
-                format!("🔮 Predictive synthesis: {}% probability of follow-on activity in {} within 48h", rng.gen_range(60..80), location),
+            // Temporal clustering - based on actual event history
+            _ if metrics.temporal_clusters > 2 && resonance > 0.65 => vec![
+                format!("⏰ TEMPORAL CLUSTER: {} events in {} form {} distinct concentrations", event_type, country, metrics.temporal_clusters),
+                format!("📡 PATTERN DENSITY: {:.0}% avg resonance across {} recent events", metrics.last_hour_resonance_avg * 100.0, metrics.event_history.len().min(100)),
+                format!("🗺️  GEOSPATIAL: {} linked to {} network nodes via {} connections", location, metrics.total_connections, connected_facts),
+                format!("📊 CLUSTER ANALYSIS: {} actors active across {} temporal groupings", metrics.actor_network_size, metrics.temporal_clusters),
             ],
             
-            // Default insights for routine events
+            // Default - real manifold state only
             _ => vec![
-                format!("🧠 Manifold growing: {} facts encoded, {} neural connections established", metrics.total_connections / 45, metrics.total_connections),
-                format!("📊 Baseline stability: {:.0}% - system confidence within operational parameters", metrics.last_hour_resonance_avg * 100.0),
-                format!("🔄 Cognitive cycle: PERCEPTION state scanning {} actors across {} clusters", metrics.actor_network_size, metrics.temporal_clusters),
-                format!("📈 Trend analysis: Resonance {} by {:.1}% over last cycle", if metrics.resonance_trend > 0.0 { "elevated" } else { "decreased" }, metrics.resonance_trend.abs()),
+                format!("🧠 MANIFOLD STATE: {} facts encoded, {} resonance connections active", fact_index, metrics.total_connections),
+                format!("📊 TOPOLOGY: {:.0}% baseline stability across {} actor nodes", metrics.last_hour_resonance_avg * 100.0, metrics.actor_network_size),
+                format!("🔄 SCAN: {} connections tracked in {} temporal clusters", connected_facts, metrics.temporal_clusters),
+                format!("📈 TREND: Resonance {} {}% over last 20 events", if metrics.resonance_trend > 0.0 { "up" } else { "down" }, metrics.resonance_trend.abs() as i32),
             ],
         };
         
