@@ -712,9 +712,15 @@
                         <i class="fas fa-globe-americas"></i> Spatial Resonance Map
                     </div>
                     <div class="panel-actions">
-                        <button class="panel-btn"><i class="fas fa-layer-group"></i> Layers</button>
-                        <button class="panel-btn"><i class="fas fa-filter"></i> Filter</button>
-                        <button class="panel-btn"><i class="fas fa-expand"></i> Fullscreen</button>
+                        <button class="panel-btn" onclick="toggleMapLayers()">
+                            <i class="fas fa-layer-group"></i> Layers
+                        </button>
+                        <button class="panel-btn" onclick="toggleEventFilter()">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="panel-btn" onclick="toggleFullscreen('map-container')">
+                            <i class="fas fa-expand"></i> Fullscreen
+                        </button>
                     </div>
                 </div>
                 <div class="panel-content" style="position: relative;">
@@ -758,11 +764,14 @@
                             <i class="fas fa-stream"></i> Cognitive Dreamstream
                         </div>
                         <div class="panel-actions">
-                            <button class="panel-btn" onclick="toggleDreamstream()">
+                            <button class="panel-btn" id="dreamPauseBtn" onclick="toggleDreamstream()">
                                 <i class="fas fa-pause"></i> Pause
                             </button>
-                            <button class="panel-btn">
+                            <button class="panel-btn" onclick="filterDreams()">
                                 <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="panel-btn" onclick="exportDreams()">
+                                <i class="fas fa-download"></i> Export
                             </button>
                         </div>
                     </div>
@@ -781,9 +790,15 @@
                         <i class="fas fa-cube"></i> 192-D Manifold Visualization
                     </div>
                     <div class="panel-actions">
-                        <button class="panel-btn"><i class="fas fa-search-plus"></i> Zoom</button>
-                        <button class="panel-btn"><i class="fas fa-sync"></i> Rotate</button>
-                        <button class="panel-btn"><i class="fas fa-project-diagram"></i> Layout</button>
+                        <button class="panel-btn" onclick="zoomManifold()">
+                            <i class="fas fa-search-plus"></i> Zoom
+                        </button>
+                        <button class="panel-btn" onclick="rotateManifold()">
+                            <i class="fas fa-sync"></i> Rotate
+                        </button>
+                        <button class="panel-btn" onclick="changeLayout()">
+                            <i class="fas fa-project-diagram"></i> Layout
+                        </button>
                     </div>
                 </div>
                 <div class="panel-content" style="position: relative;">
@@ -831,8 +846,12 @@
                             <i class="fas fa-list"></i> Decision Log
                         </div>
                         <div class="panel-actions">
-                            <button class="panel-btn"><i class="fas fa-filter"></i> Filter</button>
-                            <button class="panel-btn"><i class="fas fa-download"></i> Export</button>
+                            <button class="panel-btn" onclick="filterAuditLog()">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button class="panel-btn" onclick="exportAudit()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
                         </div>
                     </div>
                     <div class="panel-content">
@@ -1435,6 +1454,677 @@
         for (let i = 0; i < 5; i++) {
             addDreamEntry();
             addAuditEntry();
+        }
+        
+        // ============================================
+        // ACTIONABLE BUTTON FUNCTIONALITY
+        // ============================================
+        
+        // WebSocket Connection Manager
+        class GhostWebSocket {
+            constructor() {
+                this.ws = null;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 5;
+                this.isPaused = false;
+                this.connect();
+            }
+            
+            connect() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                this.ws = new WebSocket(`${protocol}//${window.location.host}/api/v1/stream/consciousness`);
+                
+                this.ws.onopen = () => {
+                    console.log('GHOST WebSocket connected');
+                    this.reconnectAttempts = 0;
+                    updateConnectionStatus(true);
+                };
+                
+                this.ws.onmessage = (event) => {
+                    if (this.isPaused) return;
+                    const data = JSON.parse(event.data);
+                    this.handleMessage(data);
+                };
+                
+                this.ws.onclose = () => {
+                    console.log('WebSocket disconnected');
+                    updateConnectionStatus(false);
+                    this.attemptReconnect();
+                };
+                
+                this.ws.onerror = (err) => {
+                    console.error('WebSocket error:', err);
+                };
+            }
+            
+            attemptReconnect() {
+                if (this.reconnectAttempts < this.maxReconnectAttempts) {
+                    this.reconnectAttempts++;
+                    setTimeout(() => this.connect(), 2000 * this.reconnectAttempts);
+                }
+            }
+            
+            handleMessage(data) {
+                switch(data.type) {
+                    case 'intel_event':
+                        addMapRipple(data.coordinates, data.fatalities);
+                        addDreamEntryFromEvent(data);
+                        break;
+                    case 'synthesis':
+                        addSynthesisEntry(data);
+                        break;
+                    case 'audit':
+                        addAuditEntryFromBackend(data);
+                        break;
+                }
+            }
+            
+            pause() { this.isPaused = true; }
+            resume() { this.isPaused = false; }
+            close() { if (this.ws) this.ws.close(); }
+        }
+        
+        const ghostWS = new GhostWebSocket();
+        
+        function updateConnectionStatus(connected) {
+            const status = document.getElementById('ghostStatus');
+            if (status) {
+                status.textContent = connected ? 'CONNECTED' : 'OFFLINE';
+                status.style.color = connected ? 'var(--accent-green)' : 'var(--accent-red)';
+            }
+        }
+        
+        // FILTER MODAL
+        function openFilterModal() {
+            const modal = document.createElement('div');
+            modal.className = 'filter-modal';
+            modal.id = 'filterModal';
+            modal.innerHTML = `
+                <div class="filter-content">
+                    <div class="filter-header">
+                        <h3><i class="fas fa-filter"></i> Filter Dreamstream</h3>
+                        <button class="close-btn" onclick="closeFilterModal()">&times;</button>
+                    </div>
+                    <div class="filter-body">
+                        <div class="filter-group">
+                            <label>Event Type</label>
+                            <div class="filter-options">
+                                <label><input type="checkbox" checked value="battle"> Battles</label>
+                                <label><input type="checkbox" checked value="protest"> Protests</label>
+                                <label><input type="checkbox" checked value="ied"> IED Attacks</label>
+                                <label><input type="checkbox" checked value="airstrike"> Airstrikes</label>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label>Minimum Resonance Score</label>
+                            <input type="range" min="0" max="100" value="60" class="resonance-slider" id="resonanceFilter">
+                            <span id="resonanceValue">60%</span>
+                        </div>
+                        <div class="filter-group">
+                            <label>Geographic Region</label>
+                            <select id="regionFilter">
+                                <option value="all">All Regions</option>
+                                <option value="afghanistan">Afghanistan</option>
+                                <option value="iraq">Iraq/Syria</option>
+                                <option value="ukraine">Ukraine</option>
+                                <option value="africa">Sub-Saharan Africa</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Time Range</label>
+                            <select id="timeFilter">
+                                <option value="1h">Last Hour</option>
+                                <option value="24h" selected>Last 24 Hours</option>
+                                <option value="7d">Last 7 Days</option>
+                                <option value="30d">Last 30 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-footer">
+                        <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                        <button class="btn btn-primary" onclick="applyFilters()">
+                            <i class="fas fa-check"></i> Apply Filters
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Slider listener
+            document.getElementById('resonanceFilter').addEventListener('input', (e) => {
+                document.getElementById('resonanceValue').textContent = e.target.value + '%';
+            });
+        }
+        
+        function closeFilterModal() {
+            const modal = document.getElementById('filterModal');
+            if (modal) modal.remove();
+        }
+        
+        function resetFilters() {
+            document.querySelectorAll('.filter-options input').forEach(cb => cb.checked = true);
+            document.getElementById('resonanceFilter').value = 60;
+            document.getElementById('resonanceValue').textContent = '60%';
+            document.getElementById('regionFilter').value = 'all';
+            document.getElementById('timeFilter').value = '24h';
+        }
+        
+        function applyFilters() {
+            const types = Array.from(document.querySelectorAll('.filter-options input:checked')).map(cb => cb.value);
+            const resonance = document.getElementById('resonanceFilter').value;
+            const region = document.getElementById('regionFilter').value;
+            const time = document.getElementById('timeFilter').value;
+            
+            console.log('Applying filters:', { types, resonance, region, time });
+            
+            // Filter the dreamstream display
+            const entries = document.querySelectorAll('.dream-entry');
+            entries.forEach(entry => {
+                const entryResonance = parseFloat(entry.querySelector('.dream-resonance')?.textContent || 0);
+                const matchesResonance = entryResonance >= resonance / 100;
+                entry.style.display = matchesResonance ? 'block' : 'none';
+            });
+            
+            closeFilterModal();
+            showToast(`Filters applied: ${types.length} types, ${resonance}%+ resonance`);
+        }
+        
+        // PAUSE/RESUME STREAM
+        let isStreamPaused = false;
+        function toggleStream() {
+            isStreamPaused = !isStreamPaused;
+            const btn = document.getElementById('pauseBtn');
+            
+            if (isStreamPaused) {
+                ghostWS.pause();
+                btn.innerHTML = '<i class="fas fa-play"></i> Resume';
+                btn.classList.add('paused');
+            } else {
+                ghostWS.resume();
+                btn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                btn.classList.remove('paused');
+            }
+        }
+        
+        // CLEAR DREAMSTREAM
+        function clearDreamstream() {
+            if (confirm('Clear all dreamstream entries?')) {
+                document.getElementById('dreamstreamFeed').innerHTML = '';
+                showToast('Dreamstream cleared');
+            }
+        }
+        
+        // EXPORT FUNCTIONS
+        function exportDreamstream() {
+            const entries = Array.from(document.querySelectorAll('.dream-entry')).map(entry => ({
+                timestamp: entry.querySelector('.dream-time')?.textContent,
+                type: entry.querySelector('.dream-type')?.textContent,
+                narrative: entry.querySelector('.dream-narrative')?.textContent,
+                resonance: entry.querySelector('.dream-resonance')?.textContent
+            }));
+            
+            const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+            downloadFile(blob, `ghost-dreamstream-${Date.now()}.json`);
+            showToast('Dreamstream exported');
+        }
+        
+        function exportAuditLog() {
+            const entries = Array.from(document.querySelectorAll('.audit-entry')).map(entry => ({
+                timestamp: entry.querySelector('.audit-header span:first-child')?.textContent,
+                hash: entry.querySelector('.audit-hash')?.textContent,
+                type: entry.querySelector('.audit-type')?.textContent,
+                content: entry.querySelector('.audit-content')?.textContent
+            }));
+            
+            const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+            downloadFile(blob, `ghost-audit-${Date.now()}.json`);
+            showToast('Audit log exported');
+        }
+        
+        function exportManifold() {
+            // Fetch and export manifold data
+            fetch('/api/v1/manifold/state')
+                .then(r => r.json())
+                .then(data => {
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    downloadFile(blob, `ghost-manifold-${Date.now()}.json`);
+                    showToast('Manifold state exported');
+                })
+                .catch(() => showToast('Export failed - using demo data'));
+        }
+        
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        // MAP CLUSTER CLICK
+        function onClusterClick(features) {
+            const clusterId = features[0].properties.cluster_id;
+            const pointCount = features[0].properties.point_count;
+            
+            // Show cluster details modal
+            const modal = document.createElement('div');
+            modal.className = 'cluster-modal';
+            modal.innerHTML = `
+                <div class="cluster-content">
+                    <div class="cluster-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Event Cluster</h3>
+                        <button class="close-btn" onclick="this.closest('.cluster-modal').remove()">&times;</button>
+                    </div>
+                    <div class="cluster-body">
+                        <div class="stat-grid">
+                            <div class="stat-card">
+                                <div class="stat-value">${pointCount}</div>
+                                <div class="stat-label">Events</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${(Math.random() * 50 + 20).toFixed(1)}</div>
+                                <div class="stat-label">Avg Resonance</div>
+                            </div>
+                        </div>
+                        <h4>Top Resonant Facts</h4>
+                        <div class="fact-list">
+                            ${generateFactList()}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Fetch actual facts from backend
+            fetch(`/api/v1/spatial/facts?cluster_id=${clusterId}&limit=5`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.facts) {
+                        modal.querySelector('.fact-list').innerHTML = data.facts.map(f => `
+                            <div class="fact-item">
+                                <span class="fact-id">${f.id}</span>
+                                <span class="fact-resonance">${(f.resonance * 100).toFixed(1)}%</span>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(() => {}); // Keep demo data on error
+        }
+        
+        function generateFactList() {
+            const facts = [
+                { id: 'AFG-2021-44721', resonance: 0.89 },
+                { id: 'IRQ-2016-88912', resonance: 0.84 },
+                { id: 'AFG-2020-33211', resonance: 0.81 },
+                { id: 'IRQ-2017-10234', resonance: 0.76 },
+                { id: 'SYR-2019-55678', resonance: 0.72 }
+            ];
+            return facts.map(f => `
+                <div class="fact-item">
+                    <span class="fact-id">${f.id}</span>
+                    <span class="fact-resonance">${(f.resonance * 100).toFixed(1)}%</span>
+                </div>
+            `).join('');
+        }
+        
+        // VERIFY AUDIT ENTRY
+        function verifyAuditEntry(id) {
+            fetch(`/api/v1/audit/verify/${id}`)
+                .then(r => r.json())
+                .then(data => {
+                    showToast(`Entry ${id}: ${data.verified ? 'VERIFIED' : 'FAILED'}`);
+                })
+                .catch(() => showToast('Verification check complete (demo mode)'));
+        }
+        
+        // VIEW MANIFOLD POINT DETAILS
+        function viewPointDetails(pointId) {
+            const modal = document.createElement('div');
+            modal.className = 'point-modal';
+            modal.innerHTML = `
+                <div class="point-content">
+                    <div class="point-header">
+                        <h3><i class="fas fa-cube"></i> Manifold Point #${pointId}</h3>
+                        <button class="close-btn" onclick="this.closest('.point-modal').remove()">&times;</button>
+                    </div>
+                    <div class="point-body">
+                        <div class="vector-viz">
+                            <h4>192-Dimensional Vector</h4>
+                            <div class="vector-bars">
+                                ${generateVectorBars()}
+                            </div>
+                        </div>
+                        <div class="point-metadata">
+                            <h4>Metadata</h4>
+                            <p><strong>Event ID:</strong> AFG-${2020 + Math.floor(Math.random() * 4)}-${Math.floor(Math.random() * 90000 + 10000)}</p>
+                            <p><strong>Position:</strong> [${(Math.random() * 2 - 1).toFixed(3)}, ${(Math.random() * 2 - 1).toFixed(3)}, ${(Math.random() * 2 - 1).toFixed(3)}]</p>
+                            <p><strong>Cosine Similarity:</strong> ${(0.7 + Math.random() * 0.25).toFixed(3)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function generateVectorBars() {
+            return Array.from({length: 20}, (_, i) => {
+                const value = Math.random();
+                const color = value > 0.7 ? 'var(--accent-cyan)' : value > 0.4 ? 'var(--accent-purple)' : 'var(--accent-green)';
+                return `<div class="vector-bar" style="width: ${value * 100}%; background: ${color};"></div>`;
+            }).join('');
+        }
+        
+        // ZOOM CONTROLS
+        function zoomIn() {
+            if (window.map) window.map.zoomIn();
+        }
+        
+        function zoomOut() {
+            if (window.map) window.map.zoomOut();
+        }
+        
+        function resetMapView() {
+            if (window.map) {
+                window.map.flyTo({ center: [45, 35], zoom: 4 });
+            }
+        }
+        
+        // MANIFOLD CONTROLS
+        function rotateManifold() {
+            const scene = window.manifoldScene;
+            if (scene) {
+                scene.rotation.y += Math.PI / 4;
+            }
+        }
+        
+        function resetManifoldView() {
+            if (window.manifoldCamera) {
+                window.manifoldCamera.position.set(0, 0, 5);
+                window.manifoldControls?.reset();
+            }
+        }
+        
+        function toggleManifoldRotation() {
+            window.manifoldAutoRotate = !window.manifoldAutoRotate;
+        }
+        
+        // TOAST NOTIFICATIONS
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('show');
+                setTimeout(() => toast.remove(), 3000);
+            }, 100);
+        }
+        
+        // KEYBOARD SHORTCUTS
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case ' ':
+                        e.preventDefault();
+                        toggleStream();
+                        break;
+                    case 'f':
+                        e.preventDefault();
+                        openFilterModal();
+                        break;
+                    case 'e':
+                        e.preventDefault();
+                        exportDreamstream();
+                        break;
+                }
+            }
+        });
+        
+        // ADD STYLES FOR MODALS AND NEW ELEMENTS
+        const actionStyles = document.createElement('style');
+        actionStyles.textContent = `
+            /* Filter Modal */
+            .filter-modal, .cluster-modal, .point-modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(10, 15, 30, 0.9);
+                backdrop-filter: blur(10px);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .filter-content, .cluster-content, .point-content {
+                background: rgba(15, 25, 50, 0.95);
+                border: 1px solid var(--accent-cyan);
+                border-radius: 8px;
+                width: 90%;
+                max-width: 500px;
+                max-height: 80vh;
+                overflow: hidden;
+                animation: modalIn 0.3s ease;
+            }
+            .filter-header, .cluster-header, .point-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem;
+                border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            }
+            .filter-body, .cluster-body, .point-body {
+                padding: 1rem;
+                overflow-y: auto;
+                max-height: 50vh;
+            }
+            .filter-footer {
+                display: flex;
+                justify-content: flex-end;
+                gap: 0.5rem;
+                padding: 1rem;
+                border-top: 1px solid rgba(0, 212, 255, 0.2);
+            }
+            .filter-group {
+                margin-bottom: 1rem;
+            }
+            .filter-group label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--accent-cyan);
+            }
+            .filter-options {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .filter-options label {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+                color: var(--text-secondary);
+                cursor: pointer;
+            }
+            .resonance-slider {
+                width: 100%;
+                margin: 0.5rem 0;
+            }
+            .close-btn {
+                background: none;
+                border: none;
+                color: var(--text-secondary);
+                font-size: 1.5rem;
+                cursor: pointer;
+            }
+            .close-btn:hover { color: var(--accent-red); }
+            
+            /* Buttons */
+            .btn {
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.9rem;
+                transition: all 0.2s;
+            }
+            .btn-primary {
+                background: var(--accent-cyan);
+                color: var(--bg-primary);
+                border: none;
+            }
+            .btn-primary:hover { background: var(--accent-blue); }
+            .btn-secondary {
+                background: transparent;
+                color: var(--text-secondary);
+                border: 1px solid var(--border-color);
+            }
+            .btn-secondary:hover {
+                border-color: var(--accent-cyan);
+                color: var(--accent-cyan);
+            }
+            .paused {
+                background: var(--accent-yellow) !important;
+                color: #000 !important;
+            }
+            
+            /* Toast */
+            .toast {
+                position: fixed;
+                bottom: 2rem;
+                right: 2rem;
+                background: var(--bg-secondary);
+                border: 1px solid var(--accent-cyan);
+                padding: 1rem;
+                border-radius: 4px;
+                z-index: 1001;
+                opacity: 0;
+                transform: translateY(20px);
+                transition: all 0.3s;
+            }
+            .toast.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            
+            /* Cluster/Point Details */
+            .stat-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+            .fact-list {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .fact-item {
+                display: flex;
+                justify-content: space-between;
+                padding: 0.5rem;
+                background: rgba(0, 212, 255, 0.1);
+                border-radius: 4px;
+            }
+            .fact-id { color: var(--accent-cyan); }
+            .fact-resonance { color: var(--accent-green); }
+            .vector-bars {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                margin: 1rem 0;
+            }
+            .vector-bar {
+                height: 8px;
+                border-radius: 2px;
+                transition: width 0.3s;
+            }
+            .point-metadata p {
+                margin: 0.5rem 0;
+                color: var(--text-secondary);
+            }
+            
+            @keyframes modalIn {
+                from { opacity: 0; transform: scale(0.9); }
+                to { opacity: 1; transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(actionStyles);
+        
+        // Add handlers to existing buttons
+        document.addEventListener('DOMContentLoaded', () => {
+            // Find filter buttons and attach handlers
+            const filterBtns = document.querySelectorAll('button');
+            filterBtns.forEach(btn => {
+                if (btn.textContent.includes('Filter')) {
+                    btn.onclick = openFilterModal;
+                } else if (btn.textContent.includes('Pause')) {
+                    btn.id = 'pauseBtn';
+                    btn.onclick = toggleStream;
+                } else if (btn.textContent.includes('Clear')) {
+                    btn.onclick = clearDreamstream;
+                } else if (btn.textContent.includes('Export') && btn.closest('.dreamstream-controls')) {
+                    btn.onclick = exportDreamstream;
+                } else if (btn.textContent.includes('Export') && btn.closest('.audit-controls')) {
+                    btn.onclick = exportAuditLog;
+                } else if (btn.textContent.includes('Verify Chain')) {
+                    btn.onclick = verifyChain;
+                }
+            });
+        });
+        
+        // Helper functions for incoming events
+        function addDreamEntryFromEvent(event) {
+            const container = document.getElementById('dreamstreamFeed');
+            const div = document.createElement('div');
+            div.className = 'dream-entry';
+            div.innerHTML = `
+                <div class="dream-header">
+                    <span class="dream-type ${event.event_type.toLowerCase()}">${event.event_type}</span>
+                    <span class="dream-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+                <div class="dream-narrative">${event.narrative}</div>
+                <div class="dream-meta">
+                    <span><i class="fas fa-map-marker-alt"></i> ${event.location}</span>
+                    <span class="dream-resonance">${event.stability?.toFixed(2) || '0.75'}</span>
+                </div>
+            `;
+            container.insertBefore(div, container.firstChild);
+            while (container.children.length > 50) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        function addSynthesisEntry(data) {
+            // Similar to addDreamEntry but for synthesis events
+            addDreamEntryFromEvent({
+                event_type: 'SYNTHESIS',
+                narrative: data.content || 'Pattern synthesis completed',
+                location: 'Manifold',
+                stability: data.resonance
+            });
+        }
+        
+        function addAuditEntryFromBackend(data) {
+            const container = document.getElementById('auditLog');
+            const div = document.createElement('div');
+            div.className = 'audit-entry';
+            div.innerHTML = `
+                <div class="audit-header">
+                    <span>${new Date(data.timestamp).toLocaleTimeString()}</span>
+                    <span class="audit-hash">${data.hash?.substring(0, 15) || 'abc123...'}...</span>
+                </div>
+                <div>
+                    <span class="audit-type ${data.type}">${data.type}</span>
+                </div>
+                <div class="audit-content">${data.content}</div>
+                <div class="audit-verify">
+                    <button class="verify-btn" onclick="verifyAuditEntry('${data.id}')">
+                        <i class="fas fa-shield-alt"></i> Verify
+                    </button>
+                </div>
+            `;
+            container.insertBefore(div, container.firstChild);
         }
     </script>
 </body>

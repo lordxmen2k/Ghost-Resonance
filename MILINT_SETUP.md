@@ -82,6 +82,14 @@ cargo build --release --bin dashboard
 - C2 audit chain verification
 - Auto-redirect to full 5-tab dashboard
 
+**How data flows:**
+1. **Manifold** (pre-loaded): 1.2M historical ACLED facts from `manifold.json`
+2. **Live Events** (auto-generated): Dashboard creates synthetic events internally at ~3/sec
+3. **Synthesis**: Combines manifold facts + live events to generate "dreams"
+4. **Audit**: Every action logged to immutable SHA-256 chain
+
+**No separate data feed needed** - the dashboard generates realistic events automatically using the built-in stream generator.
+
 ---
 
 ## Phase 1: Repository Setup
@@ -382,6 +390,31 @@ Navigate through these panels:
 3. **Consciousness Stream** - Watch real-time thinking
 4. **Query Builder** - Run test query
 5. **Audit Trail** - Verify C2 logging
+
+### Optional: External Stream Feeder
+
+For higher event throughput (1000+ events/sec) or distributed setups:
+
+```bash
+# Build the stream feeder
+cargo build --release --bin stream_feeder --features dashboard
+
+# Run it separately (generates events at configurable rates)
+./target/release/stream_feeder
+
+# In another terminal, run dashboard with external stream
+cargo run --release --bin dashboard -- --external-stream ws://localhost:9001
+```
+
+**When to use external feeder:**
+- Stress testing with 1000+ events/second
+- Distributed architecture (feeder on one machine, dashboard on another)
+- Custom event patterns for specific scenarios
+
+**Default (built-in) is sufficient for:**
+- VC demos
+- Single-machine setups
+- Normal operation (< 100 events/sec)
 
 ---
 

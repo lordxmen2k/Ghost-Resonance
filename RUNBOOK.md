@@ -101,6 +101,101 @@ cargo build --release --bin milint --bin dashboard
 
 ---
 
+## System Architecture
+
+### How GHOST MIL-INT Works
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        DATA SOURCES                                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│  manifold.json (1.2M facts)    │  stream_feeder (real-time events)      │
+│  ├── Historical ACLED data     │  ├── Afghanistan: 3.5 events/min       │
+│  ├── Encoded as 192-D vectors  │  ├── Iraq: 2.8 events/min              │
+│  └── Resonance relationships   │  ├── Syria: 4.2 events/min             │
+│                                │  └── Auto-generates alerts (10% rate)  │
+└──────────────┬─────────────────┴──────────────────┬─────────────────────┘
+               │                                    │
+               ▼                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    DASHBOARD BACKEND (Axum)                              │
+│  ├─ Static file serving (HTML/CSS/JS)                                   │
+│  ├─ REST API (/api/v1/health, /manifold/state, etc.)                   │
+│  ├─ WebSocket streaming (/stream/consciousness)                        │
+│  └─ Demo orchestrator (4-phase auto-demo)                              │
+└─────────────────────────────────────────────────────────────────────────┘
+               │
+               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                     VC DASHBOARD (Browser)                               │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Tab 1: Resonance Map    │  Tab 2: Dreamstream    │  Tab 3: Manifold    │
+│  ├─ MapLibre GL map      │  ├─ Live synthesis     │  ├─ Three.js 3D     │
+│  ├─ Heat ripples         │  ├─ Filter modal       │  ├─ 192-D points    │
+│  ├─ Click clusters →     │  ├─ Pause/Resume       │  └─ Zoom/Rotate     │
+│  │   show top facts      │  └─ Export JSON        │                     │
+│  └─ Zoom/Fullscreen      │                        │                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Tab 4: C2 Audit         │  Tab 5: Edge Telemetry                        │
+│  ├─ SHA-256 chain log    │  ├─ 12ms latency chart                        │
+│  ├─ Verify buttons       │  ├─ 1.2GB memory chart                        │
+│  └─ Export audit trail   │  └─ 1,247 facts/s throughput                  │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Data Flow
+
+| Component | Purpose | Data Source | Output |
+|-----------|---------|-------------|--------|
+| **Manifold** | Knowledge graph storage | `manifold.json` (1.2M pre-encoded facts) | 192-D vector embeddings |
+| **Stream Feeder** | Real-time event simulation | Synthetic ACLED-style events | Live WebSocket stream |
+| **Synthesis Engine** | Pattern recognition & dreams | Manifold + live events | Emergent threat scenarios |
+| **Audit Logger** | Immutable decision chain | All dashboard actions | SHA-256 verified logs |
+| **Dashboard** | Web visualization | All of the above | Interactive 5-tab interface |
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl + Space` | Pause/Resume dreamstream |
+| `Ctrl + F` | Open filter modal |
+| `Ctrl + E` | Export current view |
+
+### Real-Time Data Modes
+
+The dashboard supports **two modes** for live event streaming:
+
+#### Mode 1: Built-in Stream Generator (Default)
+The dashboard generates synthetic events internally. No separate process needed.
+
+```bash
+# Just start the dashboard - it handles everything
+./target/release/dashboard
+# Events auto-generate at ~3 events/second internally
+```
+
+#### Mode 2: External Stream Feeder (Advanced)
+Run `stream_feeder` as a separate process for higher throughput or custom data.
+
+```bash
+# Terminal 1: Start stream feeder (generates events)
+./target/release/stream_feeder
+
+# Terminal 2: Start dashboard (receives events via WebSocket)
+./target/release/dashboard --external-stream ws://localhost:9001
+```
+
+| Mode | Use Case | Events/sec | Setup Complexity |
+|------|----------|------------|------------------|
+| **Built-in** | Quick demos, single machine | ~10 | Zero |
+| **External** | High throughput, distributed | 1000+ | Requires both binaries |
+
+### Auto-Termination
+
+Demo sessions automatically terminate after **10 minutes** for security.
+
+---
+
 ## Full Dashboard Setup
 
 ### Step 1: Prepare Data Directory

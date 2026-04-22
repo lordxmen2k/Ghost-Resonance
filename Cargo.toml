@@ -35,6 +35,10 @@ path = "src/chess_player.rs"
 name = "dashboard"
 path = "src/bin/dashboard.rs"
 
+[[bin]]
+name = "stream_feeder"
+path = "src/bin/stream_feeder.rs"
+
 [dependencies]
 num-complex = "0.4"
 ndarray = "0.17"
