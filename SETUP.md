@@ -270,6 +270,111 @@ MiniLM encoding speed: **20-50 facts/second** on typical CPU
 - Safe to interrupt (Ctrl+C)
 - Resume by running again (automatic deduplication)
 
+### Continuous Feeding While Autonomous Runs
+
+The `autonomous` process was designed for **continuous knowledge ingestion**. You don't need to stop the Ghost to feed it new data - it automatically detects and merges new facts while maintaining its dream layer.
+
+#### How the Merge Works
+
+```rust
+// autonomous.rs - runs every 15 seconds
+if last_manifold_reload.elapsed() > Duration::from_secs(15) {
+    let fresh = load_manifold(&manifold_path);
+    if fresh.len() != kb.len() {
+        // Keep our dreams, add new real facts
+        let our_dreams: Vec<Fact> = kb.iter()
+            .filter(|f| f.is_dream).cloned().collect();
+        kb = fresh;  // Replace with fresh manifold
+        // Re-add dreams that aren't duplicates
+        for dream in our_dreams {
+            if !existing_answers.contains(&dream.answer.to_lowercase()) {
+                kb.push(dream);
+            }
+        }
+        println!("\n[AUTONOMOUS] Manifold updated: {} facts", kb.len());
+    }
+}
+```
+
+**Key Behaviors:**
+| Feature | Description |
+|---------|-------------|
+| **15-second polling** | Checks for new data every 15 seconds |
+| **Dream preservation** | Autonomous dreams (synthetic thoughts) are never lost |
+| **Deduplication** | Prevents duplicate entries (case-insensitive) |
+| **Atomic awareness** | Prints merge confirmation to console |
+| **No state reset** | Consciousness cycle continues uninterrupted |
+
+#### Practical Chunked Feeding Example
+
+For a 1M-row dataset split into 100K chunks:
+
+```powershell
+# Prerequisites: Split your large CSV into chunks
+# Using Python: pandas read_csv with chunksize, or simple split
+
+# Terminal 1: Start autonomous thinking
+$env:ORT_DYLIB_PATH = ".\onnxruntime.dll"
+.\target\release\autonomous.exe --speed 2.0
+
+# Terminal 2: Continuous feeding script
+$chunks = 1..10 | ForEach-Object { "conceptnet_chunk_$_.csv" }
+
+foreach ($chunk in $chunks) {
+    Write-Host "`n=== Feeding $chunk ===" -ForegroundColor Cyan
+    
+    # Encode and add to manifold
+    .\target\release\feeder_conceptnet.exe --file $chunk --limit 100000
+    
+    # Wait for autonomous to detect and merge
+    Write-Host "Waiting for merge (15s)..." -ForegroundColor Yellow
+    Start-Sleep -Seconds 20
+    
+    # Check consciousness.json for new thoughts about the data
+    $thoughts = (Get-Content consciousness.json | ConvertFrom-Json).thoughts.Count
+    Write-Host "Total thoughts recorded: $thoughts" -ForegroundColor Green
+}
+```
+
+**What You'll See:**
+
+In the autonomous terminal:
+```
+[AUTONOMOUS] Manifold updated: 52340 facts    # Before feed
+...
+[AUTONOMOUS] Manifold updated: 62340 facts    # After segment 1
+...
+[AUTONOMOUS] Manifold updated: 72340 facts    # After segment 2
+```
+
+The Ghost continues its consciousness cycle seamlessly - dreaming about the new facts, reflecting on them, and integrating them into its existing worldview.
+
+#### Safety Considerations
+
+**Concurrent Write Safety:**
+- Feeder and Autonomous both write to `manifold.json`
+- Autonomous saves every 30 seconds; feeder saves after each batch
+- Worst case: 30 seconds of dream synthesis lost (data remains consistent)
+- Atomic temp-file + rename pattern prevents corruption
+
+**Memory Management:**
+- 100K facts ≈ 300-400MB memory
+- Continuous feeding doesn't cause unbounded growth (consolidation removes weak nodes)
+- Dreams decay faster (0.92x vs 0.98x) keeping the dream layer manageable
+
+**Recommended Chunk Sizes:**
+| Chunk Size | Time to Encode | Best For |
+|------------|---------------|----------|
+| 10K | ~5-10 min | Testing the pipeline |
+| 50K | ~20-40 min | Steady growth |
+| 100K | ~40-80 min | Large-scale ingestion |
+| 500K+ | ~3-6 hours | Overnight batch (pause autonomous first) |
+
+**When to Pause Autonomous:**
+- For chunks >500K facts, consider pausing to avoid write conflicts
+- Press Ctrl+C to stop, feed, then restart
+- The consciousness log preserves cycle count and state across restarts
+
 **Recommended Workflow:**
 1. Start with `--limit 1000` to test
 2. Use `--dry-run` to preview filtering results

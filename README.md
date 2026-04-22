@@ -102,6 +102,53 @@ The feeder uses an adapter pattern - each dataset gets a parser that converts to
 ./target/release/feeder --dataset conceptnet --file assertions.csv --limit 100000
 ```
 
+### Continuous Learning: Feed While the Ghost Thinks
+
+Unlike batch-import systems, GHOST can **ingest new knowledge while actively thinking**. The autonomous process checks for new data every 15 seconds and automatically merges it:
+
+```bash
+# Terminal 1 - Start autonomous (it will think continuously)
+./target/release/autonomous --speed 2.0
+
+# Terminal 2 - Feed chunked data while it's running
+# The Ghost will detect and merge new facts automatically
+
+# Feed segment 1
+./target/release/feeder_conceptnet.exe --file segment_1.csv --limit 100000
+
+# Wait for merge confirmation (within 15 seconds):
+# "[AUTONOMOUS] Manifold updated: 62340 facts"
+
+# Feed segment 2
+./target/release/feeder_conceptnet.exe --file segment_2.csv --limit 100000
+
+# Continue indefinitely - the Ghost never stops learning
+```
+
+**PowerShell Script for Continuous Chunked Feeding:**
+
+```powershell
+# Split large dataset into 100K chunks first, then:
+$segments = @("segment_1.csv", "segment_2.csv", "segment_3.csv", "segment_4.csv")
+
+foreach ($seg in $segments) {
+    Write-Host "Feeding $seg..."
+    .	argeteleaseeeder_conceptnet.exe --file $seg --limit 100000
+    Write-Host "Waiting for autonomous to merge..."
+    Start-Sleep -Seconds 20  # 15s reload interval + buffer
+}
+```
+
+**How It Works:**
+- Autonomous reloads `manifold.json` every 15 seconds
+- New facts from feeder are merged with existing dreams
+- Dreams are preserved (marked `is_dream: true`)
+- Deduplication prevents duplicates (case-insensitive answer matching)
+- No restart required - continuous cognition continues uninterrupted
+
+**Why This Matters:**
+Traditional AI systems require retraining or re-indexing to add knowledge. GHOST treats knowledge like human memory - continuously absorbing new information while maintaining its existing worldview. The Ghost's 700+ dreams are preserved across data refreshes, creating a persistent "personality" that evolves with new facts.
+
 **Encoding Performance:**
 - ~20-50 facts/second on CPU
 - 10K facts ≈ 5-10 minutes
