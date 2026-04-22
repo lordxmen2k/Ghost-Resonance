@@ -1698,7 +1698,7 @@
                 const rotations = [
                     `🔄 SCANNING: ${metrics.actors} actors mapped | ${metrics.clusters} clusters | ${metrics.matches} matches`,
                     `📊 TOPOLOGY: ${metrics.connections.toLocaleString()} connections | ${metrics.avgRes.toFixed(1)}% avg resonance`,
-                    `🕸️  NETWORK: ${metrics.actors} nodes tracked across ${metrics.clusters} temporal groupings`,
+                    `🕸️ NETWORK: ${metrics.actors} nodes tracked across ${metrics.clusters} temporal groupings`,
                     `🔍 ANALYSIS: ${metrics.matches} pattern hits | ${metrics.avgRes.toFixed(1)}% baseline stability`
                 ];
                 intelText = rotations[Math.floor(Date.now() / 5000) % rotations.length];
