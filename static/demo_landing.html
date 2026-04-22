@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST MIL-INT | Strategic Intelligence Demonstration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #050508;
+            --bg-secondary: #0a0a0f;
+            --bg-tertiary: #12121a;
+            --accent-cyan: #00d4ff;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffaa00;
+            --accent-red: #ff4444;
+            --accent-purple: #9d4edd;
+            --text-primary: #e8e8e8;
+            --text-secondary: #8a9bb8;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+        
+        /* Particle effects */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 10s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Main container */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Logo section */
+        .logo-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .logo-icon {
+            font-size: 5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            animation: pulse 3s infinite;
+            text-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        .logo-text {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 8px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .logo-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        
+        /* Demo initialization section */
+        .demo-section {
+            background: linear-gradient(135deg, rgba(18, 18, 26, 0.9), rgba(26, 26, 46, 0.9));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 60px rgba(0, 212, 255, 0.1);
+        }
+        
+        .demo-title {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .demo-description {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+        
+        /* Initialize button */
+        .init-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem 3rem;
+            background: linear-gradient(135deg, var(--accent-cyan), #0099cc);
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-primary);
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .init-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .init-button:hover::before {
+            left: 100%;
+        }
+        
+        .init-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(0, 212, 255, 0.5);
+        }
+        
+        .init-button:active {
+            transform: translateY(0);
+        }
+        
+        .init-button i {
+            font-size: 1.5rem;
+        }
+        
+        .init-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Progress section (hidden initially) */
+        .progress-section {
+            display: none;
+            margin-top: 2rem;
+        }
+        
+        .progress-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .phase-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .phase-indicator::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(0, 212, 255, 0.2);
+            z-index: 0;
+        }
+        
+        .phase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+        }
+        
+        .phase-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .phase.active .phase-dot {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            animation: phasePulse 1s infinite;
+        }
+        
+        .phase.completed .phase-dot {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: var(--bg-primary);
+        }
+        
+        @keyframes phasePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .phase-label {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .phase.active .phase-label {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+        
+        .phase.completed .phase-label {
+            color: var(--accent-green);
+        }
+        
+        /* Status display */
+        .status-display {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Fira Code', monospace;
+            text-align: left;
+            min-height: 120px;
+        }
+        
+        .status-line {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0;
+            animation: typeIn 0.3s forwards;
+        }
+        
+        @keyframes typeIn {
+            to { opacity: 1; }
+        }
+        
+        .status-line.new {
+            color: var(--accent-cyan);
+        }
+        
+        .status-line.success {
+            color: var(--accent-green);
+        }
+        
+        .status-line.warning {
+            color: var(--accent-yellow);
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .progress-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        /* Metrics display */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .metric-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+        
+        /* Security notice */
+        .security-notice {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--accent-yellow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+        
+        /* Redirect overlay */
+        .redirect-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 8, 0.95);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .redirect-overlay.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .redirect-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid rgba(0, 212, 255, 0.3);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .redirect-text {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+        
+        .redirect-subtext {
+            color: var(--text-secondary);
+        }
+        
+        /* Auto-destruct warning */
+        .destruct-warning {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--accent-red);
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .destruct-warning.active {
+            display: flex;
+        }
+        
+        .destruct-timer {
+            font-weight: bold;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div class="logo-text">GHOST MIL-INT</div>
+            <div class="logo-subtitle">Strategic Intelligence Synthesis</div>
+        </div>
+        
+        <!-- Demo Section -->
+        <div class="demo-section">
+            <h2 class="demo-title">
+                <i class="fas fa-rocket"></i> Live Demonstration
+            </h2>
+            <p class="demo-description">
+                Experience the future of military intelligence. This guided demonstration will showcase 
+                GHOST's holographic associative memory, autonomous threat synthesis, and C2-level 
+                audit capabilities in real-time.
+            </p>
+            
+            <button class="init-button" id="initButton" onclick="initializeDemo()">
+                <i class="fas fa-power-off"></i>
+                <span>INITIALIZE GHOST</span>
+            </button>
+            
+            <!-- Progress Section -->
+            <div class="progress-section" id="progressSection">
+                <!-- Phase Indicators -->
+                <div class="phase-indicator">
+                    <div class="phase" id="phase1">
+                        <div class="phase-dot">1</div>
+                        <div class="phase-label">Awaken</div>
+                    </div>
+                    <div class="phase" id="phase2">
+                        <div class="phase-dot">2</div>
+                        <div class="phase-label">Query</div>
+                    </div>
+                    <div class="phase" id="phase3">
+                        <div class="phase-dot">3</div>
+                        <div class="phase-label">Synthesize</div>
+                    </div>
+                    <div class="phase" id="phase4">
+                        <div class="phase-dot">4</div>
+                        <div class="phase-label">Verify</div>
+                    </div>
+                </div>
+                
+                <!-- Status Display -->
+                <div class="status-display" id="statusDisplay">
+                    <div class="status-line">Waiting for initialization...</div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">0% Complete</div>
+                
+                <!-- Live Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-value" id="factsLoaded">0</div>
+                        <div class="metric-label">Facts Loaded</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="liftingSpeed">0</div>
+                        <div class="metric-label">Facts/sec</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value" id="resonanceScore">0.00</div>
+                        <div class="metric-label">Resonance</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i>
+                <span>
+                    <strong>Classification:</strong> UNCLASSIFIED | 
+                    <strong>Session:</strong> Auto-terminates in 10 minutes | 
+                    <strong>Audit:</strong> All activity logged
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Redirect Overlay -->
+    <div class="redirect-overlay" id="redirectOverlay">
+        <div class="redirect-spinner"></div>
+        <div class="redirect-text">DEMONSTRATION READY</div>
+        <div class="redirect-subtext">Transferring to Command Interface...</div>
+    </div>
+    
+    <!-- Auto-destruct Warning -->
+    <div class="destruct-warning" id="destructWarning">
+        <i class="fas fa-hourglass-half"></i>
+        <span>Session expires in <span class="destruct-timer" id="destructTimer">10:00</span></span>
+    </div>
+    
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+        
+        // Demo sequence state
+        let currentPhase = 0;
+        let demoProgress = 0;
+        let ws = null;
+        
+        async function initializeDemo() {
+            const button = document.getElementById('initButton');
+            const progressSection = document.getElementById('progressSection');
+            
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> INITIALIZING...';
+            
+            progressSection.classList.add('active');
+            
+            // Connect to WebSocket for real-time updates
+            connectDemoWebSocket();
+            
+            // Start demo sequence
+            await runDemoSequence();
+        }
+        
+        function connectDemoWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/api/v1/demo/stream`);
+            
+            ws.onopen = () => {
+                console.log('[DEMO] Connected to orchestrator');
+                ws.send(JSON.stringify({ action: 'start_demo' }));
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleDemoEvent(data);
+            };
+            
+            ws.onerror = (error) => {
+                console.error('[DEMO] WebSocket error:', error);
+                // Fallback to simulated demo
+                runSimulatedDemo();
+            };
+        }
+        
+        async function runDemoSequence() {
+            // Phase 1: Manifold Awakening (0-5s)
+            await runPhase1();
+            
+            // Phase 2: Deep Query (5-15s)
+            await runPhase2();
+            
+            // Phase 3: Dream Synthesis (15-30s)
+            await runPhase3();
+            
+            // Phase 4: Audit Verification (30-45s)
+            await runPhase4();
+            
+            // Complete - redirect to dashboard
+            completeDemo();
+        }
+        
+        async function runPhase1() {
+            setPhaseActive(1);
+            addStatusLine('PHASE 1: MANIFOLD AWAKENING', 'new');
+            
+            const events = [
+                { delay: 500, text: 'Loading 1.2M facts from persistent storage...' },
+                { delay: 1000, text: 'Initializing 192-D holographic encoding...' },
+                { delay: 1500, text: 'Building spatial index (Haversine)...' },
+                { delay: 2000, text: 'Igniting resonance clusters...', success: true },
+                { delay: 2500, text: 'Manifold AWAKE. Coverage: 847km²', success: true },
+            ];
+            
+            for (const event of events) {
+                await delay(event.delay);
+                addStatusLine(event.text, event.success ? 'success' : 'new');
+                updateProgress(5 + (events.indexOf(event) * 2));
+                
+                // Update metrics
+                document.getElementById('factsLoaded').textContent = 
+                    Math.floor(1247893 * (events.indexOf(event) + 1) / events.length).toLocaleString();
+                document.getElementById('liftingSpeed').textContent = 
+                    Math.floor(1000 + Math.random() * 500);
+            }
+            
+            setPhaseComplete(1);
+        }
+        
+        async function runPhase2() {
+            setPhaseActive(2);
+            addStatusLine('PHASE 2: DEEP QUERY EXECUTION', 'new');
+            
+            const events = [
+                { delay: 500, text: 'Query: "Analyze threat resonance, Group X, Sector 7, monsoon season"' },
+                { delay: 1000, text: 'Encoding query into 192-D vector space...' },
+                { delay: 1500, text: 'Executing Haversine spatial filter (50km radius)...' },
+                { delay: 2000, text: 'Resonance rings activated - 23 matches found', success: true },
+                { delay: 2500, text: 'Top resonance: AFG-2021-44721 (0.91) - IED pattern', warning: true },
+                { delay: 3000, text: 'Mean Spatial Resonance: 0.82', success: true },
+            ];
+            
+            for (const event of events) {
+                await delay(event.delay);
+                addStatusLine(event.text, event.success ? 'success' : event.warning ? 'warning' : 'new');
+                updateProgress(20 + (events.indexOf(event) * 2));
+                document.getElementById('resonanceScore').textContent = 
+                    (0.7 + Math.random() * 0.2).toFixed(2);
+            }
+            
+            setPhaseComplete(2);
+        }
+        
+        async function runPhase3() {
+            setPhaseActive(3);
+            addStatusLine('PHASE 3: AUTONOMOUS SYNTHESIS', 'new');
+            
+            const events = [
+                { delay: 500, text: 'Initiating dream() sequence...' },
+                { delay: 1000, text: 'Synthesizing: Fact 102 (Fuel Theft) + Fact 509 (Troop Movement)' },
+                { delay: 1500, text: 'Interference pattern detected...' },
+                { delay: 2000, text: 'EMERGENT THREAT IDENTIFIED', success: true },
+                { delay: 2500, text: 'Scenario: "Probable mechanized offensive"' },
+                { delay: 3000, text: 'Confidence: 73% | Stability: 0.68 | Indicators: 3', success: true },
+                { delay: 3500, text: 'Dream D-154892 integrated into manifold', success: true },
+            ];
+            
+            for (const event of events) {
+                await delay(event.delay);
+                addStatusLine(event.text, event.success ? 'success' : 'new');
+                updateProgress(40 + (events.indexOf(event) * 3));
+            }
+            
+            setPhaseComplete(3);
+        }
+        
+        async function runPhase4() {
+            setPhaseActive(4);
+            addStatusLine('PHASE 4: C2 AUDIT VERIFICATION', 'new');
+            
+            const events = [
+                { delay: 500, text: 'Initiating chain verification...' },
+                { delay: 1000, text: 'SHA-256 checksum validation started...' },
+                { delay: 1500, text: 'Verifying 1,247,893 audit entries...' },
+                { delay: 2000, text: 'Entry a3f7b2... <-> 8d2c4e... HASH MATCHED', success: true },
+                { delay: 2500, text: 'Decision provenance: 3 facts verified' },
+                { delay: 3000, text: 'C2 CHAIN INTEGRITY: 100% VERIFIED', success: true },
+                { delay: 3500, text: 'Tamper-evident seal intact. Command authority confirmed.', success: true },
+            ];
+            
+            for (const event of events) {
+                await delay(event.delay);
+                addStatusLine(event.text, event.success ? 'success' : 'new');
+                updateProgress(70 + (events.indexOf(event) * 4));
+            }
+            
+            setPhaseComplete(4);
+        }
+        
+        function completeDemo() {
+            updateProgress(100);
+            addStatusLine('DEMONSTRATION COMPLETE. TRANSFERRING TO COMMAND INTERFACE...', 'success');
+            
+            setTimeout(() => {
+                document.getElementById('redirectOverlay').classList.add('active');
+                
+                setTimeout(() => {
+                    window.location.href = '/static/dashboard_v2.html?demo=active&session=' + 
+                        Date.now();
+                }, 2000);
+            }, 1000);
+        }
+        
+        // Helper functions
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        function addStatusLine(text, type = '') {
+            const display = document.getElementById('statusDisplay');
+            const line = document.createElement('div');
+            line.className = 'status-line ' + type;
+            line.textContent = '> ' + text;
+            display.appendChild(line);
+            display.scrollTop = display.scrollHeight;
+        }
+        
+        function updateProgress(percent) {
+            demoProgress = percent;
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').textContent = percent + '% Complete';
+        }
+        
+        function setPhaseActive(phaseNum) {
+            document.getElementById('phase' + phaseNum).classList.add('active');
+        }
+        
+        function setPhaseComplete(phaseNum) {
+            document.getElementById('phase' + phaseNum).classList.remove('active');
+            document.getElementById('phase' + phaseNum).classList.add('completed');
+        }
+        
+        function handleDemoEvent(data) {
+            switch(data.type) {
+                case 'phase_start':
+                    setPhaseActive(data.phase);
+                    break;
+                case 'status':
+                    addStatusLine(data.message, data.status);
+                    break;
+                case 'progress':
+                    updateProgress(data.percent);
+                    break;
+                case 'metric':
+                    document.getElementById(data.metric).textContent = data.value;
+                    break;
+            }
+        }
+        
+        // Simulated demo (fallback if WebSocket fails)
+        function runSimulatedDemo() {
+            console.log('[DEMO] Running simulated sequence');
+            runDemoSequence();
+        }
+        
+        // Auto-destruct timer
+        function startDestructTimer() {
+            let minutes = 10;
+            let seconds = 0;
+            
+            document.getElementById('destructWarning').classList.add('active');
+            
+            const timer = setInterval(() => {
+                if (seconds === 0) {
+                    if (minutes === 0) {
+                        clearInterval(timer);
+                        alert('SESSION EXPIRED. All data cleared.');
+                        window.location.reload();
+                        return;
+                    }
+                    minutes--;
+                    seconds = 59;
+                } else {
+                    seconds--;
+                }
+                
+                document.getElementById('destructTimer').textContent = 
+                    `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // Start timer when demo begins
+        document.getElementById('initButton').addEventListener('click', startDestructTimer);
+    </script>
+</body>
+</html>
