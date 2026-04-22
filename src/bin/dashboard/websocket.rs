@@ -12,7 +12,7 @@ pub async fn handle_consciousness_stream(socket: WebSocket, state: Arc<AppState>
     let (mut sender, _receiver) = socket.split();
     
     let mut ticker = interval(Duration::from_secs(2));
-    let mut cycle: u64 = 154_800;
+    let mut cycle: u64 = 0;
     
     loop {
         ticker.tick().await;

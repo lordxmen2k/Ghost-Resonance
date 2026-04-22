@@ -481,7 +481,7 @@ cat consciousness.json | jq '.[] | select(.state == "QUESTIONING")'
 ```bash
 git clone https://github.com/lordxmen2k/ghost-milint.git
 cd ghost-milint
-cargo build --release --bin milint --bin dashboard
+cargo build --release --bin milint --bin dashboard --features dashboard
 ```
 
 ### Step 2: Run One-Click Demo

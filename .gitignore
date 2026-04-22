@@ -132,6 +132,10 @@ chess_audit.json
 chess_output.log
 vc_audit_report.txt
 
+# Dashboard runtime files
+dashboard_manifold.json
+dashboard_audit.json
+
 # -----------------------------------------------------------------------------
 # Data Folder (Datasets - Large/Gzipped)
 # -----------------------------------------------------------------------------

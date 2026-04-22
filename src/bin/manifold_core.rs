@@ -303,9 +303,15 @@ impl EventProcessor {
         let total_facts = manifold.len();
         drop(manifold);
         
+        // Log with full event details for dashboard display
+        let actor1_str = actor1.as_str();
+        let actor_display = if actor1_str.is_empty() { "Unknown actors" } else { actor1_str };
+        let location_display = if admin1.is_empty() { &country } else { &admin1 };
+        
         info!(
-            "[GHOST] Encoded {} -> fact #{}, resonance: {:.3}, total facts: {}",
-            event_id, fact_idx, max_resonance, total_facts
+            "[GHOST] Encoded {} -> fact #{}, resonance: {:.3}, total facts: {} | {}: {} by {} in {} ({})",
+            event_id, fact_idx, max_resonance, total_facts,
+            event_type, sub_event_type, actor_display, location_display, country
         );
         
         Ok(ProcessedResult {

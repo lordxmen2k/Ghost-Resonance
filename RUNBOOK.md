@@ -47,7 +47,7 @@ cd ghost-milint
 
 ```bash
 # Build everything (takes 5-10 minutes)
-cargo build --release --bin milint --bin dashboard
+cargo build --release --bin milint --bin dashboard --features dashboard
 
 # Verify builds
 ./target/release/milint --version
@@ -638,7 +638,7 @@ export MILINT_ENCODING_THREADS=4
 
 ```bash
 # Build
-cargo build --release --bin milint --bin dashboard
+cargo build --release --bin milint --bin dashboard --features dashboard
 
 # Run demo
 ./target/release/dashboard

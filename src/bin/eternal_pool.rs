@@ -127,6 +127,54 @@ impl EternalPool {
                             }
                             drop(recent);
                             
+                            // Extract event details
+                            let event_type = event["event_type"].as_str().unwrap_or("Unknown");
+                            let sub_event = event["sub_event_type"].as_str().unwrap_or("incident");
+                            let actor1 = event["actor1"].as_str().unwrap_or("Unknown");
+                            let country = event["country"].as_str().unwrap_or("Unknown");
+                            let admin1 = event["admin1"].as_str().unwrap_or("");
+                            let location = if admin1.is_empty() { country } else { admin1 };
+                            
+                            // BROADCAST to WebSocket for live dashboard feed
+                            let broadcast_msg = format!(
+                                "[GHOST] Encoded {} -> fact #{}, resonance: {:.3}, total facts: {} | {}: {} by {} in {} ({})",
+                                result.event_id, result.fact_index, result.resonance_score, result.total_facts,
+                                event_type, sub_event, actor1, location, country
+                            );
+                            crate::broadcast_log("INFO", "GHOST", &broadcast_msg);
+                            
+                            // GENERATE ALERT only for REAL high-resonance events (>0.85)
+                            // This is the ONLY source of truth for alerts - actual pattern matches
+                            if result.resonance_score > 0.85 {
+                                let alert_msg = format!(
+                                    "ALERT: {}: {} by {} in {} (r:{:.3})",
+                                    event_type, sub_event, actor1, location, result.resonance_score
+                                );
+                                crate::broadcast_log("WARN", "Alert", &alert_msg);
+                                
+                                // Add to dashboard alerts
+                                let mut dashboard = self.state.dashboard_state.write().await;
+                                let alert = crate::dashboard::api::Alert {
+                                    alert_id: result.event_id.clone(),
+                                    timestamp: Utc::now(),
+                                    threat_type: event_type.to_string(),
+                                    location: format!("{}, {}", location, country),
+                                    resonance: result.resonance_score,
+                                    confidence: if result.resonance_score > 0.90 { "High".to_string() } else { "Medium".to_string() },
+                                    status: "ACTIVE".to_string(),
+                                };
+                                dashboard.active_alerts.push(alert);
+                                // Keep only last 50 alerts
+                                if dashboard.active_alerts.len() > 50 {
+                                    dashboard.active_alerts.remove(0);
+                                }
+                                drop(dashboard);
+                                
+                                // Log to audit
+                                let mut audit = self.state.audit_logger.write().await;
+                                audit.log_alert(&result.event_id, event_type, result.resonance_score);
+                            }
+                            
                             // Log every 50 events
                             if batch_count % 50 == 0 {
                                 let stats = self.get_stats().await;

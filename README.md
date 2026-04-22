@@ -30,7 +30,7 @@ cargo build --release --bin dashboard --features dashboard
 
 git clone https://github.com/lordxmen2k/ghost-milint.git
 cd ghost-milint
-cargo build --release --bin milint --bin dashboard
+cargo build --release --bin milint --bin dashboard --features dashboard
 
 # Verify
 ./target/release/milint --version

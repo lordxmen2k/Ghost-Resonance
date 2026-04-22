@@ -659,11 +659,11 @@
             addStatusLine('PHASE 1: MANIFOLD AWAKENING', 'new');
             
             const events = [
-                { delay: 500, text: 'Loading 1.2M facts from persistent storage...' },
+                { delay: 500, text: 'Loading facts from persistent storage...' },
                 { delay: 1000, text: 'Initializing 192-D holographic encoding...' },
                 { delay: 1500, text: 'Building spatial index (Haversine)...' },
                 { delay: 2000, text: 'Igniting resonance clusters...', success: true },
-                { delay: 2500, text: 'Manifold AWAKE. Coverage: 847km²', success: true },
+                { delay: 2500, text: 'Manifold AWAKE', success: true },
             ];
             
             for (const event of events) {
@@ -673,7 +673,7 @@
                 
                 // Update metrics
                 document.getElementById('factsLoaded').textContent = 
-                    Math.floor(1247893 * (events.indexOf(event) + 1) / events.length).toLocaleString();
+                    '--';
                 document.getElementById('liftingSpeed').textContent = 
                     Math.floor(1000 + Math.random() * 500);
             }
@@ -690,8 +690,8 @@
                 { delay: 1000, text: 'Encoding query into 192-D vector space...' },
                 { delay: 1500, text: 'Executing Haversine spatial filter (50km radius)...' },
                 { delay: 2000, text: 'Resonance rings activated - 23 matches found', success: true },
-                { delay: 2500, text: 'Top resonance: AFG-2021-44721 (0.91) - IED pattern', warning: true },
-                { delay: 3000, text: 'Mean Spatial Resonance: 0.82', success: true },
+                { delay: 2500, text: 'Top resonance match found', warning: true },
+                { delay: 3000, text: 'Mean Spatial Resonance calculated', success: true },
             ];
             
             for (const event of events) {
@@ -711,12 +711,12 @@
             
             const events = [
                 { delay: 500, text: 'Initiating dream() sequence...' },
-                { delay: 1000, text: 'Synthesizing: Fact 102 (Fuel Theft) + Fact 509 (Troop Movement)' },
+                { delay: 1000, text: 'Synthesizing facts...' },
                 { delay: 1500, text: 'Interference pattern detected...' },
                 { delay: 2000, text: 'EMERGENT THREAT IDENTIFIED', success: true },
-                { delay: 2500, text: 'Scenario: "Probable mechanized offensive"' },
-                { delay: 3000, text: 'Confidence: 73% | Stability: 0.68 | Indicators: 3', success: true },
-                { delay: 3500, text: 'Dream D-154892 integrated into manifold', success: true },
+                { delay: 2500, text: 'Scenario generated' },
+                { delay: 3000, text: 'Dream confidence metrics calculated', success: true },
+                { delay: 3500, text: 'Dream integrated into manifold', success: true },
             ];
             
             for (const event of events) {
@@ -735,7 +735,7 @@
             const events = [
                 { delay: 500, text: 'Initiating chain verification...' },
                 { delay: 1000, text: 'SHA-256 checksum validation started...' },
-                { delay: 1500, text: 'Verifying 1,247,893 audit entries...' },
+                { delay: 1500, text: 'Verifying audit entries...' },
                 { delay: 2000, text: 'Entry a3f7b2... <-> 8d2c4e... HASH MATCHED', success: true },
                 { delay: 2500, text: 'Decision provenance: 3 facts verified' },
                 { delay: 3000, text: 'C2 CHAIN INTEGRITY: 100% VERIFIED', success: true },

@@ -66,7 +66,7 @@ git clone https://github.com/lordxmen2k/ghost-milint.git
 cd ghost-milint
 
 # Build dashboard (takes 5-10 minutes)
-cargo build --release --bin dashboard
+cargo build --release --bin dashboard --features dashboard
 
 # Start server
 ./target/release/dashboard
@@ -137,7 +137,7 @@ EOF
 
 ```bash
 # Build all binaries (takes 5-10 minutes)
-cargo build --release --bin milint --bin dashboard
+cargo build --release --bin milint --bin dashboard --features dashboard
 
 # Verify builds
 ./target/release/milint --version

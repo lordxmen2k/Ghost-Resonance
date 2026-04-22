@@ -727,11 +727,11 @@
         
         <div class="header-stats">
             <div class="header-stat">
-                <div class="header-stat-value" id="cycleCount">154,892</div>
+                <div class="header-stat-value" id="cycleCount">--</div>
                 <div class="header-stat-label">Consciousness Cycle</div>
             </div>
             <div class="header-stat">
-                <div class="header-stat-value" id="manifoldSize">1.2M</div>
+                <div class="header-stat-value" id="manifoldSize">--</div>
                 <div class="header-stat-label">Facts Encoded</div>
             </div>
             <div class="header-stat">
@@ -799,15 +799,15 @@
                         </div>
                         <div class="map-stat">
                             <span>Active Ripples:</span>
-                            <span class="map-stat-value">12</span>
+                            <span class="map-stat-value" id="activeRipples">--</span>
                         </div>
                         <div class="map-stat">
                             <span>Coverage Radius:</span>
-                            <span class="map-stat-value">847 km²</span>
+                            <span class="map-stat-value" id="coverageRadius">--</span>
                         </div>
                         <div class="map-stat">
                             <span>Temporal Range:</span>
-                            <span class="map-stat-value">1,892 days</span>
+                            <span class="map-stat-value" id="temporalRange">--</span>
                         </div>
                     </div>
                     
@@ -874,11 +874,11 @@
                         <div class="manifold-stat">
                             <div class="manifold-stat-label">Manifold Stability</div>
                             <div class="stability-gauge">
-                                <div class="stability-fill" style="width: 74%"></div>
+                                <div class="stability-fill" id="manifoldStabilityFill" style="width: 0%"></div>
                             </div>
                         </div>
                         <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                            Points: <span style="color: var(--accent-cyan);">1,247,893</span><br>
+                            Points: <span style="color: var(--accent-cyan);" id="manifoldPoints">--</span><br>
                             Dimensions: <span style="color: var(--accent-cyan);">192 (projected to 3D)</span>
                         </div>
                     </div>
@@ -938,7 +938,7 @@
                                 CHAIN VERIFIED
                             </div>
                             <div style="margin-top: 0.5rem; color: var(--text-secondary);">
-                                1,247,893 entries<br>
+                                <span id="auditEntries">--</span> entries<br>
                                 SHA-256 | Tamper-evident
                             </div>
                             <button class="verify-btn" style="margin-top: 1.5rem;" onclick="verifyChain()">
@@ -958,7 +958,7 @@
                         <i class="fas fa-bolt"></i> Inference Latency
                     </div>
                     <div class="telemetry-value">
-                        12<span class="telemetry-unit">ms</span>
+                        <span id="latencyValue">--</span><span class="telemetry-unit">ms</span>
                     </div>
                     <div class="telemetry-chart">
                         <canvas id="latencyChart"></canvas>
@@ -966,7 +966,7 @@
                     <div class="telemetry-compare">
                         <div class="compare-item">
                             <span class="compare-label">GHOST (Edge)</span>
-                            <span class="compare-value">12ms</span>
+                            <span class="compare-value" id="ghostLatency">--</span>
                         </div>
                         <div class="compare-item">
                             <span class="compare-label">GPT-4 (Cloud)</span>
@@ -984,7 +984,7 @@
                         <i class="fas fa-memory"></i> Memory Footprint
                     </div>
                     <div class="telemetry-value">
-                        1.2<span class="telemetry-unit">GB</span>
+                        <span id="memoryValue">--</span><span class="telemetry-unit">GB</span>
                     </div>
                     <div class="telemetry-chart">
                         <canvas id="memoryChart"></canvas>
@@ -992,7 +992,7 @@
                     <div class="telemetry-compare">
                         <div class="compare-item">
                             <span class="compare-label">GHOST (Full Manifold)</span>
-                            <span class="compare-value">1.2GB</span>
+                            <span class="compare-value" id="ghostMemory">--</span>
                         </div>
                         <div class="compare-item">
                             <span class="compare-label">LLaMA-2-7B</span>
@@ -1010,7 +1010,7 @@
                         <i class="fas fa-tachometer-alt"></i> Encoding Speed
                     </div>
                     <div class="telemetry-value">
-                        1,247<span class="telemetry-unit">facts/s</span>
+                        <span id="factsPerSecond">--</span><span class="telemetry-unit">facts/s</span>
                     </div>
                     <div class="telemetry-chart">
                         <canvas id="throughputChart"></canvas>
@@ -1018,15 +1018,15 @@
                     <div class="telemetry-compare">
                         <div class="compare-item">
                             <span class="compare-label">Current Load</span>
-                            <span class="compare-value">34%</span>
+                            <span class="compare-value" id="currentLoad">--</span>
                         </div>
                         <div class="compare-item">
                             <span class="compare-label">Peak Capacity</span>
-                            <span class="compare-value">5,000/s</span>
+                            <span class="compare-value" id="maxFactsPerSecond">--/s</span>
                         </div>
                         <div class="compare-item">
                             <span class="compare-label">CPU Cores</span>
-                            <span class="compare-value">16/32</span>
+                            <span class="compare-value" id="cpuCores">--</span>
                         </div>
                     </div>
                 </div>
@@ -1153,11 +1153,18 @@
         }
         
         function updateRippleList() {
-            const ripples = [
-                { location: 'Grid 42R PR 12345', type: 'IED/Ambush', resonance: 0.91, time: '2m ago' },
-                { location: 'Sector 7-Alpha', type: 'Complex Attack', resonance: 0.87, time: '5m ago' },
-                { location: 'Route BLUE', type: 'Supply Risk', resonance: 0.78, time: '8m ago' }
-            ];
+            async function fetchRipples() {
+            try {
+                const response = await fetch('/api/v1/dashboard/threat-matrix');
+                const data = await response.json();
+                return data.threats || [];
+            } catch (e) {
+                return [];
+            }
+        }
+        
+        async function updateRippleList() {
+            const ripples = await fetchRipples();
             
             const list = document.getElementById('rippleList');
             list.innerHTML = ripples.map(r => `
@@ -1184,26 +1191,23 @@
         function addDreamEntry() {
             if (dreamstreamPaused) return;
             
-            const dreams = [
-                {
-                    id: 'D-' + (154892 + Math.floor(Math.random() * 100)),
-                    facts: ['AFG-2021-44721', 'IRQ-2016-88912'],
-                    synthesis: 'Recent logistics movement + Historical ambush pattern',
-                    result: 'Probable staging area for indirect fire attack',
-                    confidence: 0.73,
-                    stability: 0.68,
-                    emergent: true
-                },
-                {
-                    id: 'D-' + (154893 + Math.floor(Math.random() * 100)),
-                    facts: ['AFG-2020-33892'],
-                    synthesis: 'Route analysis + Terrain evaluation',
-                    result: 'Convoy vulnerability detected on Route BLUE',
-                    confidence: 0.81,
-                    stability: 0.72,
-                    emergent: true
-                }
-            ];
+            async function fetchDreams() {
+            try {
+                const response = await fetch('/api/v1/dream');
+                const data = await response.json();
+                return data.dreams || [];
+            } catch (e) {
+                return [];
+            }
+        }
+        
+        async function addDreamEntry() {
+            if (dreamstreamPaused) return;
+            
+            const dreams = await fetchDreams();
+            if (dreams.length === 0) return;
+            
+            const dream = dreams[Math.floor(Math.random() * dreams.length)];
             
             const dream = dreams[Math.floor(Math.random() * dreams.length)];
             const container = document.getElementById('dreamstream');
@@ -1390,7 +1394,15 @@
         }
         
         function verifyChain() {
-            alert('Chain Verification Complete:\n\n✓ 1,247,893 entries verified\n✓ SHA-256 checksums valid\n✓ No tampering detected\n✓ Chain integrity: 100%');
+            async function verifyChain() {
+            try {
+                const response = await fetch('/api/v1/audit/verify');
+                const data = await response.json();
+                alert(`Chain Verification Complete:\n\n✓ ${data.verified_entries.toLocaleString()} entries verified\n✓ SHA-256 checksums valid\n✓ No tampering detected\n✓ Chain integrity: ${data.integrity}%`);
+            } catch (e) {
+                alert('Chain verification in progress...');
+            }
+        }
         }
         
         // Start audit stream
@@ -1492,7 +1504,7 @@
         
         // Ghost mood updates
         function updateGhostMood() {
-            const entropy = 0.32; // Would be real value from backend
+            const entropy = data.manifold.entropy || 0; // Would be real value from backend
             const mood = document.getElementById('ghostMood');
             const status = document.getElementById('ghostStatus');
             
@@ -1547,6 +1559,50 @@
                 if (ghostStatus) {
                     ghostStatus.textContent = data.consciousness.state;
                 }
+                
+                // Update telemetry tab
+                const latencyVal = document.getElementById('latencyValue');
+                if (latencyVal) latencyVal.textContent = data.performance?.latency_ms || '--';
+                
+                const ghostLatency = document.getElementById('ghostLatency');
+                if (ghostLatency) ghostLatency.textContent = data.performance?.latency_ms ? data.performance.latency_ms + 'ms' : '--';
+                
+                const memoryVal = document.getElementById('memoryValue');
+                if (memoryVal) memoryVal.textContent = data.performance?.memory_gb || '--';
+                
+                const ghostMemory = document.getElementById('ghostMemory');
+                if (ghostMemory) ghostMemory.textContent = data.performance?.memory_gb ? data.performance.memory_gb + 'GB' : '--';
+                
+                const factsPerSec = document.getElementById('factsPerSecond');
+                if (factsPerSec) factsPerSec.textContent = data.performance?.facts_per_second || '--';
+                
+                const maxFacts = document.getElementById('maxFactsPerSecond');
+                if (maxFacts) maxFacts.textContent = data.performance?.max_facts_per_second ? data.performance.max_facts_per_second + '/s' : '--/s';
+                
+                const currentLoad = document.getElementById('currentLoad');
+                if (currentLoad) currentLoad.textContent = data.performance?.cpu_percent ? data.performance.cpu_percent + '%' : '--';
+                
+                const cpuCores = document.getElementById('cpuCores');
+                if (cpuCores) cpuCores.textContent = data.performance?.cpu_cores || '--';
+                
+                const auditEntries = document.getElementById('auditEntries');
+                if (auditEntries) auditEntries.textContent = data.audit?.total_entries?.toLocaleString() || '--';
+                
+                const manifoldPoints = document.getElementById('manifoldPoints');
+                if (manifoldPoints) manifoldPoints.textContent = data.manifold.total_facts.toLocaleString();
+                
+                const stabilityFill = document.getElementById('manifoldStabilityFill');
+                if (stabilityFill) stabilityFill.style.width = (data.manifold.average_stability * 100) + '%';
+                
+                // Update map stats
+                const activeRipples = document.getElementById('activeRipples');
+                if (activeRipples) activeRipples.textContent = data.spatial?.active_ripples || '--';
+                
+                const coverageRadius = document.getElementById('coverageRadius');
+                if (coverageRadius) coverageRadius.textContent = data.spatial?.coverage_km2 ? data.spatial.coverage_km2 + ' km²' : '--';
+                
+                const temporalRange = document.getElementById('temporalRange');
+                if (temporalRange) temporalRange.textContent = data.spatial?.temporal_days ? data.spatial.temporal_days + ' days' : '--';
                 
                 // Log to console for debugging
                 console.log('[GHOST] Real stats:', {

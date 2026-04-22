@@ -33,7 +33,7 @@ impl DashboardState {
             spatial_coverage_km2: 0.0,
             temporal_range_days: 0,
             average_stability: 0.74,
-            current_cycle: 154_892, // Starting cycle number
+            current_cycle: 0, // Starting cycle number
             consciousness_state: "PERCEPTION".to_string(),
             recent_dreams: Vec::new(),
             active_alerts: Vec::new(),
