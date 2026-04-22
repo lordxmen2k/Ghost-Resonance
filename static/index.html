@@ -818,6 +818,7 @@
                 <button class="help-tab" onclick="showHelpTab('acronyms')">Acronyms</button>
                 <button class="help-tab" onclick="showHelpTab('howitworks')">How It Works</button>
                 <button class="help-tab" onclick="showHelpTab('threats')">Threat Levels</button>
+                <button class="help-tab" onclick="showHelpTab('dashboard')">Dashboard Elements</button>
             </div>
             
             <div id="help-overview" class="help-content active">
@@ -988,6 +989,152 @@
                         Think of it like a fingerprint match: 95% resonance means the event "fingerprints" match historical 
                         attack patterns with high confidence. This is based on actor, location, event type, temporal clustering, 
                         and 188 other dimensions.
+                    </p>
+                </div>
+            </div>
+            
+            <div id="help-dashboard" class="help-content">
+                <div class="help-section">
+                    <h3 class="help-title">C2 Status Panel</h3>
+                    <div class="help-acronym">
+                        <span class="help-term">Intel Database</span>
+                        <span class="help-def">Total facts encoded in the 192-D manifold. Shows how many intelligence events GHOST has processed and stored as holographic vectors.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">Analysis Ops</span>
+                        <span class="help-def">Number of cognitive cycles GHOST has completed. Each cycle processes new events, calculates resonance, and updates threat assessments.</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">IMMINENT THREAT Alert Box</h3>
+                    <p class="help-text">
+                        This red flashing alert appears when an event exceeds <strong>85% resonance</strong> with known threat signatures. 
+                        It displays the event type (e.g., "Explosions/Remote violence"), the actor (e.g., "Al-Shabaab"), and location.
+                    </p>
+                    <p class="help-text">
+                        <strong>Alert stays active for 10 seconds</strong> or until dismissed. These are REAL pattern matches, not random alerts.
+                    </p>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">GHOST Status Card</h3>
+                    <div class="help-acronym">
+                        <span class="help-term">Main State</span>
+                        <span class="help-def">Current cognitive state: SCANNING ISR FEEDS, PATTERN RECOGNITION, VERINT ANALYSIS, etc. Shows what GHOST is actively doing.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">GHOST: [state] | Cycle [number]</span>
+                        <span class="help-def">The lowercase state (reflection, perception, dreaming) indicates cognitive mode. Cycle number is the total analysis operations counter.</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">Force Protection Level (FPL)</h3>
+                    <p class="help-text">
+                        Shows the <strong>aggregate threat level</strong> across all Areas of Operations based on recent high-resonance events:
+                    </p>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--green);">GREEN / LOW</span>
+                        <span class="help-def">Resonance 0-70% - Normal operations, minimal threat activity</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--yellow);">AMBER / ELEVATED</span>
+                        <span class="help-def">Resonance 70-90% - Increased vigilance recommended</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--red);">RED / CRITICAL</span>
+                        <span class="help-def">Resonance 90%+ - High threat posture, imminent danger detected</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">GHOST Threat Assessment Gauge</h3>
+                    <p class="help-text">
+                        A <strong>predictive</strong> 0-100% gauge showing GHOST's AI forecast of emerging threats. Unlike FPL (which shows current state), 
+                        this predicts threat development 24-72 hours in advance.
+                    </p>
+                    <div class="help-acronym">
+                        <span class="help-term">0-30% STABLE</span>
+                        <span class="help-def">No significant threat patterns forming</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">30-60% ELEVATED</span>
+                        <span class="help-def">Unusual clustering detected - monitor closely</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">60-100% CRITICAL</span>
+                        <span class="help-def">High probability of imminent threat materialization</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">GHOST Analysis Log</h3>
+                    <p class="help-text">
+                        Real-time intelligence insights generated by the predictive manifold. These messages provide actual analytical value:
+                    </p>
+                    <div class="help-acronym">
+                        <span class="help-term">🌐 CLUSTER DETECTED</span>
+                        <span class="help-def">Multiple events forming temporal/geographic concentrations. Indicates coordinated activity.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">🔄 SCAN</span>
+                        <span class="help-def">Routine manifold scan showing connections tracked across temporal clusters and actor networks.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">📈 TREND / 📉</span>
+                        <span class="help-def">Resonance percentage change over last 20 events. Up = increasing threat, Down = dissipation.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">🎯 PATTERN ALERT</span>
+                        <span class="help-def">Multiple threat signatures (3+) detected that exceed baseline thresholds.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">📈 DELTA</span>
+                        <span class="help-def">Current resonance percentage above/below the hourly baseline average.</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">⚠️ CRITICAL PATTERN</span>
+                        <span class="help-def">RED alert - Event resonates >90% with known attack signatures in manifold.</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">COMINT Feed</h3>
+                    <p class="help-text">
+                        Live stream of Communications Intelligence events from six Areas of Operations (Afghanistan, Iraq, Syria, Yemen, Somalia, Ukraine).
+                    </p>
+                    <div class="help-acronym">
+                        <span class="help-term">Event Badge Colors</span>
+                        <span class="help-def"><strong style="color: var(--green)">GREEN</strong> = Routine (<65%), <strong style="color: var(--yellow)">AMBER</strong> = Elevated (65-85%), <strong style="color: var(--red)">RED</strong> = Critical (>85%)</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term">Resonance Bar</span>
+                        <span class="help-def">Visual representation of pattern match strength. Longer bar = higher resonance = greater threat correlation.</span>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">BOLO - Be On Lookout</h3>
+                    <p class="help-text">
+                        Active watch list for high-value threats. Each entry represents an event with <strong>>85% resonance</strong> 
+                        that matches known threat actor signatures. Displays event summary and confidence level.
+                    </p>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">SITREP Log</h3>
+                    <p class="help-text">
+                        Chronological record of significant events (CRITICAL/WARNING/INFO). Click <strong>Export</strong> to generate 
+                        a printable PDF intelligence briefing with all event details and resonance scores.
+                    </p>
+                </div>
+                
+                <div class="help-section">
+                    <h3 class="help-title">Country Threat Stats</h3>
+                    <p class="help-text">
+                        Six counters tracking high-resonance events (>85%) per Area of Operations. Shows real threat concentration 
+                        across theaters - higher numbers indicate more critical activity in that region.
                     </p>
                 </div>
             </div>
