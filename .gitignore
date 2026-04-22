@@ -23,7 +23,7 @@ out/
 # -----------------------------------------------------------------------------
 # Source Folder - Only Main Binaries
 # -----------------------------------------------------------------------------
-# CRITICAL: Only these 4 source files are tracked in git.
+# CRITICAL: Only these source files are tracked in git.
 # If you add new modules, you MUST add them to the allow list below.
 src/*
 !src/main.rs
@@ -31,11 +31,39 @@ src/*
 !src/feeder.rs
 !src/feeder_conceptnet.rs
 
-# Uncomment if you split out shared modules:
-# !src/lib.rs
-# !src/encoder.rs
-# !src/manifold.rs
-# !src/common.rs
+# Chess module - Interactive demo & audit trail
+!src/chess_ghost.rs
+!src/chess_audit.rs
+!src/chess_game.rs
+!src/chess_interactive.rs
+!src/chess_player.rs
+!src/chess_critic.rs
+!src/chess_display.rs
+!src/chess_manifold.rs
+
+# Military Intelligence module - Core defense application
+!src/military_intel.rs
+!src/intel_fact.rs
+!src/spatial_resonance.rs
+!src/dream_synthesis.rs
+!src/c2_audit.rs
+!src/acled_parser.rs
+
+# Dashboard module - Web interface
+!src/dashboard/
+
+# Shared modules
+!src/lib.rs
+!src/encoder.rs
+!src/manifold.rs
+!src/common.rs
+!src/config.rs
+
+# Static web assets
+!static/
+!static/index.html
+static/node_modules/
+static/dist/
 
 # -----------------------------------------------------------------------------
 # ONNX Runtime Libraries (Download/Install Separately)
@@ -95,6 +123,13 @@ consciousness.json.bak
 logs/
 *.pid
 *.seed
+
+# Chess-specific runtime files (generated during play)
+chess_manifold.json
+chess_consciousness.log
+chess_audit.json
+chess_output.log
+vc_audit_report.txt
 
 # -----------------------------------------------------------------------------
 # Data Folder (Datasets - Large/Gzipped)

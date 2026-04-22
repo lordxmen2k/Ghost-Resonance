@@ -474,6 +474,123 @@ cat consciousness.json | jq '.[] | select(.state == "QUESTIONING")'
 
 **Note:** The autonomous process can run alongside `ghost.exe`, but they share `manifold.json`. The system handles concurrent access safely.
 
+## GHOST Chess: Dual-Process Mode with Stockfish Critic
+
+GHOST Chess supports a **dual-process architecture** that combines GHOST's intuitive pattern recognition with Stockfish's tactical verification—creating "Artificial Intuition" with analytical oversight.
+
+### What is the Critic?
+
+The Critic implements **System 1 / System 2** cognitive architecture:
+- **System 1 (GHOST)**: Fast, intuitive pattern recognition via 192-D resonance
+- **System 2 (Stockfish)**: Slow, analytical verification of candidate moves
+
+This creates a chess engine with **personality AND accuracy**—GHOST suggests moves based on style and intuition, Stockfish verifies they're not blunders.
+
+### Downloading Stockfish
+
+#### Windows
+```powershell
+# Download latest Stockfish (16.1 or later)
+$url = "https://stockfishchess.org/files/stockfish_16.1_win_x64_avx2.zip"
+Invoke-WebRequest -Uri $url -OutFile "stockfish.zip"
+
+# Extract
+Expand-Archive -Path "stockfish.zip" -DestinationPath "stockfish"
+
+# Copy stockfish.exe to project root (or note the path)
+Copy-Item "stockfish/stockfish-windows-x86-64-avx2.exe" "./stockfish.exe"
+```
+
+#### Linux
+```bash
+# Ubuntu/Debian
+sudo apt-get install stockfish
+
+# Or download manually
+wget https://stockfishchess.org/files/stockfish_16.1_linux_x64_avx2.tar
+ tar -xf stockfish_16.1_linux_x64_avx2.tar
+sudo cp stockfish/stockfish-*-x86-64 /usr/local/bin/stockfish
+```
+
+#### macOS
+```bash
+# Using Homebrew
+brew install stockfish
+
+# Or download from https://stockfishchess.org/download/
+```
+
+**Verify Stockfish works:**
+```bash
+./stockfish.exe
+# Type: uci
+# Should see: Stockfish 16.1 by T. Romstad, M. Costalba, J. Kiiski, G. Linscott
+# Type: quit
+```
+
+### Running with Critic Mode
+
+```powershell
+# Basic critic mode (accepts path to stockfish executable)
+./target/release/chess_interactive.exe --critic ./stockfish.exe
+
+# Full example with all options
+./target/release/chess_interactive.exe --critic ./stockfish.exe
+```
+
+**What You'll See:**
+```
+[SYSTEM] Initializing dual-process mode with Stockfish critic...
+[CRITIC] Stockfish 16.1 ready (analysis depth: 15)
+
+[GHOST] *** CONSCIOUSNESS STREAM ***
+[GHOST] Analyzing position...
+
+    ♖ ♘ ♗ ♕ ♔ ♗ ♘ ♖     White to move
+    ♙ ♙ ♙ ♙ ♙ ♙ ♙ ♙     
+    . . . . . . . .     
+    . . . . . . . .     
+    . . . . ♟ . . .     
+    . . . . . . . .     
+    ♟ ♟ ♟ ♟ . ♟ ♟ ♟     
+    ♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜     
+
+[GHOST] Resonant memory: Sicilian Defense (0.62)
+[GHOST] Candidate generation:
+  → c7c5: Resonance 0.62
+  → d7d5: Resonance 0.38
+
+[CRITIC] Evaluating top candidates...
+[CRITIC] d7d5: Stockfish eval = -0.15 (verified ✓)
+[CRITIC] c7c5: Stockfish eval = -0.42 (override suggestion)
+
+[GHOST] Selected: d7d5 (System 2 override)
+[GHOST] Rationale: GHOST favored c7c5 by resonance, but Stockfish 
+         verified d7d5 as positionally sound. Cognitive harmony achieved.
+
+[GHOST] ♜  ▶ d7d5
+```
+
+### Critic Event Types
+
+The dual-process system generates special audit events:
+
+| Event | Description |
+|-------|-------------|
+| **CognitiveHarmony** | GHOST and Stockfish agree |
+| **CognitiveDissonance** | GHOST overruled by Stockfish analysis |
+| **FalseIntuition** | GHOST suggestion rejected as blunder |
+| **SuperFactReinforcement** | Verified move strengthens manifold |
+
+### When to Use Critic Mode
+
+| Scenario | Recommendation |
+|----------|----------------|
+| Casual play vs GHOST | Pure mode (no critic) for personality |
+| Training/Analysis | Critic mode for accuracy feedback |
+| Tournament preparation | Critic mode to identify GHOST weaknesses |
+| Demonstration to VCs | Critic mode to show dual-process innovation |
+
 ## Verification
 
 Test your setup:
@@ -491,6 +608,9 @@ cargo run --release --bin feeder -- --file data\conceptnet.csv --limit 10 --dry-
 
 # Test autonomous (run for a few cycles, then Ctrl+C)
 cargo run --release --bin autonomous -- --speed 2.0
+
+# Test chess with critic (requires stockfish.exe)
+cargo run --release --bin chess_interactive -- --critic ./stockfish.exe
 ```
 
 Expected output:

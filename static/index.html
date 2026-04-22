@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST MIL-INT | Command Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #0f3460;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+        
+        .header .classification {
+            background: #4a9eff;
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .nav {
+            background: #12121a;
+            padding: 0.5rem 2rem;
+            border-bottom: 1px solid #1a1a2e;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav button {
+            background: transparent;
+            border: 1px solid #0f3460;
+            color: #8a9bb8;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .nav button:hover, .nav button.active {
+            background: #0f3460;
+            color: #00d4ff;
+            border-color: #00d4ff;
+        }
+        
+        .main {
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .panel {
+            background: linear-gradient(135deg, #12121a 0%, #1a1a2e 100%);
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        
+        .panel h2 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #0f3460;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            color: #8a9bb8;
+        }
+        
+        .metric-value {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        
+        .metric-value.success { color: #00ff88; }
+        .metric-value.warning { color: #ffaa00; }
+        .metric-value.danger { color: #ff4444; }
+        
+        .stream {
+            grid-column: 1 / -1;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            background: #0a0a0f;
+        }
+        
+        .stream-entry {
+            padding: 0.5rem;
+            border-left: 3px solid #0f3460;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stream-entry.PERCEPTION { border-left-color: #00d4ff; }
+        .stream-entry.DREAMING { border-left-color: #ff00ff; }
+        .stream-entry.REFLECTION { border-left-color: #00ff88; }
+        .stream-entry.DEEP_DREAM { border-left-color: #ffaa00; }
+        
+        .timestamp {
+            color: #666;
+            font-size: 0.75rem;
+        }
+        
+        .state-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        
+        .state-badge.PERCEPTION { background: #00d4ff; color: #000; }
+        .state-badge.DREAMING { background: #ff00ff; color: #fff; }
+        .state-badge.REFLECTION { background: #00ff88; color: #000; }
+        .state-badge.DEEP_DREAM { background: #ffaa00; color: #000; }
+        
+        .alert {
+            background: linear-gradient(90deg, #ff4444 0%, #ff6666 100%);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .alert-title {
+            font-weight: bold;
+        }
+        
+        .resonance-bar {
+            height: 20px;
+            background: #0f3460;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+        
+        .resonance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff 0%, #00ff88 100%);
+            transition: width 0.3s;
+        }
+        
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #0f3460;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 400px;
+            text-align: center;
+        }
+        
+        .login-box h2 {
+            color: #00d4ff;
+            margin-bottom: 1.5rem;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background: #0a0a0f;
+            border: 1px solid #0f3460;
+            color: #e0e0e0;
+            border-radius: 4px;
+        }
+        
+        .login-box button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>GHOST MIL-INT</h2>
+            <p style="color: #8a9bb8; margin-bottom: 1.5rem;">Secure Command Dashboard</p>
+            <input type="text" id="username" placeholder="Username" value="vc_evaluator">
+            <input type="password" id="password" placeholder="Password" value="vc_demo_2026">
+            <button onclick="login()">ACCESS SYSTEM</button>
+            <p style="color: #666; margin-top: 1rem; font-size: 0.8rem;">
+                Demo: vc_evaluator / vc_demo_2026
+            </p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>🜛 GHOST MIL-INT | Command Dashboard</h1>
+        <span class="classification">UNCLASSIFIED</span>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <button class="active" onclick="showView('overview')">Overview</button>
+        <button onclick="showView('intelligence')">Intelligence</button>
+        <button onclick="showView('stream')">Consciousness Stream</button>
+        <button onclick="showView('audit')">C2 Audit</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+        <!-- Alert Banner -->
+        <div class="alert" style="grid-column: 1 / -1;">
+            <span class="alert-title">⚠ HIGH THREAT RESONANCE DETECTED</span>
+            <span>Grid 42R PR 12345 | IED/Ambush Pattern | Confidence: 91%</span>
+        </div>
+
+        <!-- Manifold Status -->
+        <div class="panel">
+            <h2><span class="status-indicator"></span> Intelligence Manifold</h2>
+            <div class="metric">
+                <span class="metric-label">Total Facts</span>
+                <span class="metric-value" id="factsCount">1,247,893</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Spatial Coverage</span>
+                <span class="metric-value">847 km²</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Temporal Range</span>
+                <span class="metric-value">1,892 days</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Active Dreams</span>
+                <span class="metric-value warning">47</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Average Stability</span>
+                <span class="metric-value success">0.74</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Current Cycle</span>
+                <span class="metric-value" id="currentCycle">154,782</span>
+            </div>
+        </div>
+
+        <!-- Threat Matrix -->
+        <div class="panel">
+            <h2>⚡ Threat Resonance Matrix</h2>
+            <div class="metric">
+                <span class="metric-label">IED/Ambush Pattern</span>
+                <span class="metric-value danger">0.91</span>
+            </div>
+            <div class="resonance-bar">
+                <div class="resonance-fill" style="width: 91%"></div>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Complex Attack</span>
+                <span class="metric-value warning">0.87</span>
+            </div>
+            <div class="resonance-bar">
+                <div class="resonance-fill" style="width: 87%"></div>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Supply Interdiction</span>
+                <span class="metric-value">0.78</span>
+            </div>
+            <div class="resonance-bar">
+                <div class="resonance-fill" style="width: 78%"></div>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Civil Unrest</span>
+                <span class="metric-value">0.56</span>
+            </div>
+            <div class="resonance-bar">
+                <div class="resonance-fill" style="width: 56%"></div>
+            </div>
+        </div>
+
+        <!-- Consciousness Stream -->
+        <div class="panel stream" id="streamPanel">
+            <h2>🧠 Consciousness Stream</h2>
+            <div id="streamContent"></div>
+        </div>
+
+        <!-- Recent Dreams -->
+        <div class="panel">
+            <h2>💭 Recent Dreams</h2>
+            <div id="dreamsContent">
+                <div class="metric">
+                    <span class="metric-label">D-154892</span>
+                    <span class="metric-value warning">Staging Area</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">D-154891</span>
+                    <span class="metric-value">Route Analysis</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">D-154890</span>
+                    <span class="metric-value">Pattern Match</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="panel">
+            <h2>🔧 System Health</h2>
+            <div class="metric">
+                <span class="metric-label">Query Response</span>
+                <span class="metric-value success">187ms</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Manifold Growth</span>
+                <span class="metric-value success">12,456/day</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Dream Quality</span>
+                <span class="metric-value">0.74</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Uptime</span>
+                <span class="metric-value success">99.97%</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Login handler
+        function login() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            connectWebSocket();
+        }
+
+        // WebSocket connection
+        let ws = null;
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/api/v1/stream/consciousness`);
+            
+            ws.onopen = () => {
+                console.log('Connected to GHOST consciousness stream');
+            };
+            
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                addStreamEntry(data);
+            };
+            
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+            
+            ws.onclose = () => {
+                console.log('Disconnected from GHOST consciousness stream');
+                setTimeout(connectWebSocket, 5000); // Reconnect after 5s
+            };
+        }
+        
+        function addStreamEntry(data) {
+            const streamContent = document.getElementById('streamContent');
+            const entry = document.createElement('div');
+            entry.className = `stream-entry ${data.state}`;
+            
+            const timestamp = new Date(data.timestamp).toLocaleTimeString();
+            
+            let content = '';
+            if (data.state === 'PERCEPTION') {
+                content = `Focusing on: ${data.focus}<br>Resonant concepts: ${data.resonant_concepts}<br>Strongest: "${data.strongest.concept}" (${data.strongest.resonance})`;
+            } else if (data.state === 'DREAMING') {
+                content = `Synthesizing: ${data.synthesis}<br>Dream: "${data.dream}"<br>Confidence: ${data.confidence} | Stability: ${data.stability}`;
+            } else if (data.state === 'REFLECTION') {
+                content = `Examining: ${data.examining}<br>Connection: ${data.connection}<br>Meta-pattern: ${data.meta_pattern}`;
+            } else if (data.state === 'DEEP_DREAM') {
+                content = `Chaining: ${data.chaining.join(' → ')}<br>Synthesis: "${data.synthesis}"`;
+                if (data.alert_triggered) {
+                    content += '<br><strong style="color: #ff4444;">→ ALERT TRIGGERED</strong>';
+                }
+            } else if (data.state === 'CONSOLIDATION') {
+                content = `Weak memories decayed: ${data.weak_memories_decayed}<br>Strong memories reinforced: ${data.strong_memories_reinforced}<br>Manifold size: ${data.manifold_size.toLocaleString()}`;
+            } else if (data.state === 'QUESTIONING') {
+                content = `Knowledge gaps: ${data.knowledge_gaps.join(', ')}<br>Curiosity targets: ${data.curiosity_targets.join(', ')}`;
+            }
+            
+            entry.innerHTML = `
+                <div class="timestamp">[${timestamp}] [CYCLE ${data.cycle}]</div>
+                <span class="state-badge ${data.state}">${data.state}</span>
+                <div style="margin-top: 0.5rem;">${content}</div>
+            `;
+            
+            streamContent.insertBefore(entry, streamContent.firstChild);
+            
+            // Keep only last 50 entries
+            while (streamContent.children.length > 50) {
+                streamContent.removeChild(streamContent.lastChild);
+            }
+            
+            // Update cycle counter
+            document.getElementById('currentCycle').textContent = data.cycle.toLocaleString();
+        }
+        
+        function showView(view) {
+            // Update active nav button
+            document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // In a full implementation, this would switch between views
+            console.log('Switching to view:', view);
+        }
+        
+        // Fetch initial data
+        async function fetchOverview() {
+            try {
+                const response = await fetch('/api/v1/dashboard/overview');
+                const data = await response.json();
+                console.log('Overview:', data);
+            } catch (error) {
+                console.error('Failed to fetch overview:', error);
+            }
+        }
+        
+        // Initial load
+        fetchOverview();
+    </script>
+</body>
+</html>

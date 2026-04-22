@@ -133,7 +133,8 @@ $segments = @("segment_1.csv", "segment_2.csv", "segment_3.csv", "segment_4.csv"
 
 foreach ($seg in $segments) {
     Write-Host "Feeding $seg..."
-    .	argeteleaseeeder_conceptnet.exe --file $seg --limit 100000
+    .	arget
+eleaseeeder_conceptnet.exe --file $seg --limit 100000
     Write-Host "Waiting for autonomous to merge..."
     Start-Sleep -Seconds 20  # 15s reload interval + buffer
 }
@@ -419,8 +420,315 @@ Provides rich semantic relationships perfect for dream synthesis:
 
 [Your License Here]
 
+## GHOST Chess (Domain-Specific Adaptation)
+
+GHOST Chess is a domain-specific adaptation of the GHOST autonomous cognition architecture to chess. Instead of text embeddings, it uses **192-D complex vector encodings of chess positions** to create an AI that thinks through pattern resonance rather than brute-force calculation.
+
+### Quick Start: Data → Gameplay Sequence
+
+**No external dataset downloads required!** GHOST Chess works out-of-the-box with a built-in seed dataset.
+
+#### Option A: Instant Play (Try It Now)
+```bash
+# Build and run immediately - uses 50+ built-in positions
+cargo build --release --bin chess_interactive
+./target/release/chess_interactive
+```
+
+#### Option B: Train First, Play Better (Recommended)
+```bash
+# Step 1: Build all chess binaries
+cargo build --release --bin chess_ghost --bin chess_interactive --bin chess_player
+
+# Step 2: Train for 30+ minutes (generates novel positions via self-play)
+./target/release/chess_ghost --cycles 5000 --save-interval 60
+
+# Step 3: Play against the trained GHOST
+./target/release/chess_interactive
+```
+
+#### Option C: UCI Engine Mode (GUI Integration)
+```bash
+# Run as UCI engine for Arena, Chessbase, etc.
+cargo run --release --bin chess_player
+```
+
+### How Data Flows
+
+```
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│  Seed Dataset   │────▶│  chess_manifold  │◄────│  Dreams/Self-   │
+│  (50+ positions)│     │  .json           │     │  Play Games     │
+│  [Built-in]     │     │                  │     │  [Generated]    │
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+                               │
+                               ▼
+                    ┌──────────────────┐
+                    │  chess_interactive│  ◄── You play here
+                    │  (human vs AI)   │
+                    └──────────────────┘
+```
+
+### Chess Binaries
+
+| Binary | Description | Use Case |
+|--------|-------------|----------|
+| `chess_interactive` | Play against GHOST in terminal | Human vs AI games |
+| `chess_ghost` | Autonomous self-play and learning | Background training, research |
+| `chess_player` | UCI-compatible engine | Integration with chess GUIs |
+
+### Building Chess Binaries
+
+```bash
+# Build all chess binaries
+cargo build --release --bin chess_interactive --bin chess_ghost --bin chess_player
+
+# Or build individually
+cargo build --release --bin chess_interactive
+cargo build --release --bin chess_ghost
+cargo build --release --bin chess_player
+```
+
+### Running chess_interactive (Play Against GHOST)
+
+**PowerShell:**
+```powershell
+.\target\release\chess_interactive.exe
+```
+
+**Bash/Linux/macOS:**
+```bash
+./target/release/chess_interactive
+```
+
+**Cargo (any platform):**
+```bash
+cargo run --release --bin chess_interactive
+```
+
+**Features:**
+- **Visual board** with Unicode pieces (♔♕♖♗♘♙ vs ♚♛♜♝♞♟)
+- **Choose your color**: White (move first), Black (GHOST moves first), or Demo mode
+- **GHOST explains its thinking**: Shows resonance patterns, evaluation, reasoning
+- **Ask for hints**: Type `hint` to see what GHOST recommends
+- **Full game lifecycle**: Play to checkmate, stalemate, or draw
+
+**In-Game Commands:**
+| Command | Description |
+|---------|-------------|
+| `e2e4` | Make a move (UCI format: from_square + to_square) |
+| `e7e8q` | Promotion move (queen promotion) |
+| `hint` | Ask GHOST for move suggestion |
+| `eval` | Get position evaluation |
+| `moves` | Show all legal moves |
+| `help` | Show help |
+| `quit` | Exit game |
+
+### Running chess_ghost (Autonomous Mode)
+
+Run GHOST in autonomous mode for continuous self-play learning:
+
+**PowerShell:**
+```powershell
+.\target\release\chess_ghost.exe `
+    --cycles 1000 `
+    --save-interval 30 `
+    --log `
+    --output "chess_run_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+```
+
+**Bash/Linux/macOS:**
+```bash
+./target/release/chess_ghost \
+    --cycles 1000 \
+    --save-interval 30 \
+    --log \
+    --output "chess_run_$(date +%Y%m%d_%H%M%S).log"
+```
+
+**Command-Line Arguments:**
+| Flag | Short | Description | Default |
+|------|-------|-------------|---------|
+| `--cycles` | `-c` | Number of autonomous cycles to run | 100 |
+| `--save-interval` | `-s` | Seconds between manifold saves | 30 |
+| `--reload-interval` | `-r` | Seconds between manifold reloads | 15 |
+| `--delay` | `-d` | Milliseconds between cycles | 100 |
+| `--log` | `-l` | Save screen output to file | disabled |
+| `--output` | `-o` | Output log file path | `chess_output.log` |
+
+**Output Files:**
+| File | Description |
+|------|-------------|
+| `chess_manifold.json` | Knowledge base (positions + dreams) |
+| `chess_consciousness.log` | Stream of consciousness |
+| `chess_audit.json` | **Tamper-evident C2 audit trail** |
+| `chess_output.log` | Screen output (if `--log` flag used) |
+
+### Running chess_player (UCI Engine)
+
+**PowerShell:**
+```powershell
+.\target\release\chess_player.exe
+```
+
+**Bash/Linux/macOS:**
+```bash
+./target/release/chess_player
+```
+
+The UCI engine accepts standard UCI commands:
+- `uci` - Identify engine
+- `isready` - Check readiness
+- `position fen <fen>` - Set position
+- `go depth <n>` / `go movetime <ms>` - Start calculation
+- `stop` - Stop calculation
+- `quit` - Exit
+
+**Integration with Chess GUIs:**
+- Arena Chess GUI
+- Chessbase
+- Lichess (via UCI bridge)
+- Cutechess (for engine testing)
+
+### Chess Architecture
+
+**Six Cognitive States (Chess Adaptation):**
+| State | Function |
+|-------|----------|
+| **PERCEPTION** | Evaluate position through pattern resonance |
+| **DREAMING** | Explore "what if" variations synthetically |
+| **REFLECTION** | Review past positions for deeper patterns |
+| **DEEP DREAM** | Multi-ply strategic analysis |
+| **CONSOLIDATION** | Forget weak ideas, reinforce strong ones |
+| **QUESTIONING** | Identify critical decisions |
+
+**Position Encoding (192-D Complex Vectors):**
+- 64 squares × 2 (piece placement encoding)
+- Material balance metrics
+- Mobility evaluation
+- Pawn structure analysis
+- King safety indicators
+
+### Data & Training Workflow
+
+Unlike the main GHOST project (which requires ConceptNet downloads), **GHOST Chess needs no external datasets**. Here's how to get data and start playing:
+
+#### Phase 1: Seed Data (Automatic)
+When you first run any chess binary, it automatically loads the **built-in seed dataset** (~50 positions from common openings like Italian Game, Sicilian Defense, Ruy Lopez). No download needed.
+
+**Generated files:**
+| File | Purpose |
+|------|---------|
+| `chess_manifold.json` | Position knowledge base (auto-created on first run) |
+| `chess_consciousness.log` | GHOST's stream of consciousness |
+| `chess_audit.json` | Tamper-evident decision audit trail |
+
+#### Phase 2: Training (Optional but Recommended)
+Run autonomous mode to generate better positions through self-play:
+
+```bash
+# Train overnight for strongest play
+./target/release/chess_ghost --cycles 10000 --save-interval 120
+```
+
+What happens during training:
+1. **Self-play games** - GHOST plays both sides
+2. **Dream synthesis** - Creates novel positional variations
+3. **Consolidation** - Strengthens good positions, forgets weak ones
+4. **Manifold growth** - `chess_manifold.json` grows from 50 → 500+ positions
+
+#### Phase 3: Gameplay
+Play against your trained GHOST:
+
+```bash
+# Loads the trained manifold automatically
+./target/release/chess_interactive
+```
+
+**Training time vs strength:**
+| Training Time | Positions | Playing Strength |
+|---------------|-----------|------------------|
+| 0 min (seed only) | ~50 | Casual player |
+| 30 min | ~200 | Club player |
+| 2+ hours | 500+ | Strong club player |
+
+### Dual-Process Mode: GHOST + Stockfish Critic
+
+GHOST Chess implements a **dual-process cognitive architecture** (System 1 / System 2 theory):
+
+| System | Component | Function |
+|--------|-----------|----------|
+| **System 1** | GHOST Resonance | Fast, intuitive pattern recognition (192-D vectors) |
+| **System 2** | Stockfish Engine | Slow, analytical verification of candidate moves |
+
+This creates **"Artificial Intuition"**—a chess engine that plays with style AND accuracy.
+
+#### Setting Up Stockfish
+
+Download Stockfish 16.1+ from [stockfishchess.org](https://stockfishchess.org/download/):
+
+```powershell
+# Windows: Download and extract
+Invoke-WebRequest -Uri "https://stockfishchess.org/files/stockfish_16.1_win_x64_avx2.zip" -OutFile "sf.zip"
+Expand-Archive "sf.zip" -DestinationPath "."
+# stockfish.exe will be in the extracted folder
+```
+
+#### Running with Critic
+
+```bash
+# Enable dual-process mode
+cargo run --release --bin chess_interactive -- --critic ./stockfish.exe
+```
+
+**How it works:**
+1. GHOST generates top 5 moves via resonance (System 1)
+2. Stockfish evaluates each candidate (System 2)
+3. Best verified move selected by combined score
+4. Audit trail records harmony vs dissonance
+
+```
+[GHOST] Top candidates: e2e4 (0.71), d2d4 (0.58)...
+[CRITIC] Evaluating candidates with Stockfish...
+[CRITIC] e2e4: eval +0.35 ✓ (verified)
+[CRITIC] d2d4: eval +0.28 ✓ (verified)
+[GHOST] Selected: e2e4 (highest resonance + verified)
+```
+
+#### Critic Audit Events
+
+The dual-process system generates unique cognitive events:
+
+- **CognitiveHarmony**: GHOST and Stockfish agree
+- **CognitiveDissonance**: Stockfish overrides GHOST suggestion
+- **FalseIntuition**: GHOST blunder detected and rejected
+- **SuperFactReinforcement**: Verified move strengthens manifold
+
+### C2-Level Audit Trail
+
+GHOST Chess includes enterprise-grade audit logging for VC credibility:
+
+```bash
+# Verify audit chain integrity
+cargo run --release --bin chess_audit -- verify chess_audit.json
+
+# Export VC report
+cargo run --release --bin chess_audit -- report chess_audit.json --output vc_report.html
+```
+
+Every cognitive event is cryptographically chained:
+- **Timestamp** with millisecond precision
+- **Sequence numbers** for ordering
+- **Hash chaining** (each entry includes previous hash)
+- **Event categorization** (Critical/High/Medium/Low)
+
+See [CHESS_PITCH.md](CHESS_PITCH.md) for full VC documentation.
+
+---
+
 ## See Also
 
+- [CHESS_PITCH.md](CHESS_PITCH.md) - VC pitch and chess documentation
 - [SETUP.md](SETUP.md) - Detailed setup instructions
 - [PUBLISH.md](PUBLISH.md) - Build and distribution guide
 - [GITHUB.md](GITHUB.md) - GitHub publishing and CI/CD workflows
