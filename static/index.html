@@ -958,6 +958,10 @@
                         addRealIntelLog();
                     }
                 }
+                // Parse CINEMATIC ANALYSIS messages from GHOST (the good stuff!)
+                if (data.source === 'Analysis' && msg) {
+                    addCinematicAnalysis(msg);
+                }
             };
             
             setInterval(fetchStats, 2000);
@@ -1131,6 +1135,39 @@
                 yellowZone.classList.add('inactive');
                 redZone.classList.add('active');
             }
+        }
+        
+        // Add CINEMATIC ANALYSIS messages from GHOST manifold (Minority Report style)
+        function addCinematicAnalysis(msg) {
+            const log = document.getElementById('intelLog');
+            if (!log) return;
+            if (log.children.length === 1 && log.children[0].textContent.includes('Waiting')) {
+                log.innerHTML = '';
+            }
+            
+            const entry = document.createElement('div');
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            // Determine cinematic style based on message content
+            let typeClass = 'analysis-insight';
+            let entryClass = 'intel-entry';
+            
+            if (msg.includes('CRITICAL') || msg.includes('⚠️') || msg.includes('🔴') || msg.includes('MANIFOLD ALERT')) {
+                typeClass = 'analysis-critical';
+                entryClass = 'intel-entry holographic-entry';
+            } else if (msg.includes('PATTERN') || msg.includes('📊') || msg.includes('MANIFOLD ANALYSIS')) {
+                typeClass = 'analysis-warning';
+            } else if (msg.includes('TOPOLOGY') || msg.includes('🌐') || msg.includes('NETWORK')) {
+                typeClass = 'analysis-network';
+            }
+            
+            entry.className = entryClass;
+            entry.innerHTML = `
+                <span class="intel-time">${time}</span>
+                <span class="intel-text ${typeClass}">${msg}</span>
+            `;
+            log.insertBefore(entry, log.firstChild);
+            while (log.children.length > 15) log.removeChild(log.lastChild);
         }
         
         // Add REAL intelligence log from server metrics
