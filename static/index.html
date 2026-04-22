@@ -278,6 +278,62 @@
         .intel-pattern { color: var(--yellow); }
         .intel-alert { color: var(--red); font-weight: bold; }
         
+        /* === CINEMATIC ANALYSIS STYLES - Minority Report UI === */
+        .analysis-critical {
+            color: var(--red) !important;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 56, 96, 0.6);
+            animation: pulse-alert 2s infinite;
+        }
+        
+        .analysis-warning {
+            color: var(--yellow) !important;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(255, 195, 0, 0.5);
+        }
+        
+        .analysis-insight {
+            color: var(--accent) !important;
+            font-weight: 500;
+            border-left: 2px solid var(--accent);
+            padding-left: 8px;
+            margin: 2px 0;
+            background: linear-gradient(90deg, rgba(0,212,255,0.1) 0%, transparent 100%);
+        }
+        
+        .analysis-network {
+            color: #00d4ff !important;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+        }
+        
+        .analysis-predictive {
+            color: #ff6b9d !important;
+            font-style: italic;
+            border-left: 2px dashed #ff6b9d;
+            padding-left: 8px;
+        }
+        
+        @keyframes pulse-alert {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(255, 56, 96, 0.6); }
+            50% { opacity: 0.8; text-shadow: 0 0 20px rgba(255, 56, 96, 0.9); }
+        }
+        
+        /* Holographic entry effect */
+        .holographic-entry {
+            background: linear-gradient(90deg, rgba(0,212,255,0.15) 0%, transparent 100%);
+            border-left: 3px solid var(--accent);
+            position: relative;
+        }
+        
+        .holographic-entry::before {
+            content: '◈';
+            position: absolute;
+            left: 4px;
+            color: var(--accent);
+            font-size: 0.6rem;
+        }
+        
         .threat-card { padding: 0.6rem; flex: 0.9; }
         .threat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
         .threat-title { font-size: 0.65rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
@@ -1117,13 +1173,32 @@
             const entry = document.createElement('div');
             entry.className = 'intel-entry';
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
-            const typeClass = type === 'alert' ? 'intel-alert' : type === 'pattern' ? 'intel-pattern' : 'intel-match';
+            
+            // Cinematic CSS class detection based on message content
+            let typeClass = type === 'alert' ? 'intel-alert' : type === 'pattern' ? 'intel-pattern' : 'intel-match';
+            let entryClass = 'intel-entry';
+            
+            // Apply Minority Report-style cinematic classes
+            if (intelText.includes('CRITICAL') || intelText.includes('⚠️') || intelText.includes('🔴') || intelText.includes('HIGH CONFIDENCE')) {
+                typeClass = 'analysis-critical';
+                entryClass = 'intel-entry holographic-entry';
+            } else if (intelText.includes('PATTERN') || intelText.includes('Network') || intelText.includes('correlation') || intelText.includes('🔗')) {
+                typeClass = 'analysis-warning';
+            } else if (intelText.includes('insight') || intelText.includes('detected') || intelText.includes('🔍') || intelText.includes('📊')) {
+                typeClass = 'analysis-insight';
+            } else if (intelText.includes('topology') || intelText.includes('vector') || intelText.includes('manifold') || intelText.includes('🧠')) {
+                typeClass = 'analysis-network';
+            } else if (intelText.includes('Predictive') || intelText.includes('probability') || intelText.includes('forecast') || intelText.includes('🔮')) {
+                typeClass = 'analysis-predictive';
+            }
+            
+            entry.className = entryClass;
             entry.innerHTML = `
                 <span class="intel-time">${time}</span>
                 <span class="intel-text ${typeClass}">${intelText}</span>
             `;
             log.insertBefore(entry, log.firstChild);
-            while (log.children.length > 8) log.removeChild(log.lastChild);
+            while (log.children.length > 12) log.removeChild(log.lastChild);  // Keep more entries for cinematic effect
         }
         
 
