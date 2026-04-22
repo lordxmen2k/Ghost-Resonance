@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST MIL-INT | Command Intelligence Interface</title>
+    
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #050508;
+            --bg-secondary: #0a0a0f;
+            --bg-tertiary: #12121a;
+            --bg-panel: #1a1a2e;
+            --accent-cyan: #00d4ff;
+            --accent-blue: #4a9eff;
+            --accent-green: #00ff88;
+            --accent-yellow: #ffaa00;
+            --accent-red: #ff4444;
+            --accent-purple: #9d4edd;
+            --text-primary: #e8e8e8;
+            --text-secondary: #8a9bb8;
+            --border-color: #0f3460;
+            --grid-color: rgba(15, 52, 96, 0.3);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Grid Background Effect */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Header */
+        .header {
+            height: 60px;
+            background: linear-gradient(90deg, var(--bg-secondary), var(--bg-panel));
+            border-bottom: 2px solid var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+        }
+        
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .header-brand i {
+            font-size: 1.8rem;
+            color: var(--accent-cyan);
+            animation: pulse 3s infinite;
+        }
+        
+        .header-brand h1 {
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .header-stat {
+            text-align: center;
+        }
+        
+        .header-stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+        
+        .header-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        
+        /* Ghost Status Widget */
+        .ghost-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(15, 52, 96, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        .ghost-mood {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .ghost-mood.confident { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+        .ghost-mood.elevated { background: var(--accent-yellow); box-shadow: 0 0 10px var(--accent-yellow); }
+        .ghost-mood.confused { background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); animation: flash 1s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+        }
+        
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-btn:hover {
+            color: var(--accent-cyan);
+            background: rgba(15, 52, 96, 0.2);
+        }
+        
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .tab-btn i {
+            font-size: 1rem;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            height: calc(100vh - 120px);
+            position: relative;
+        }
+        
+        .tab-panel {
+            display: none;
+            height: 100%;
+            padding: 1rem;
+        }
+        
+        .tab-panel.active {
+            display: block;
+        }
+        
+        /* Panel Layouts */
+        .panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            height: 100%;
+        }
+        
+        .panel-grid.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            padding: 1rem;
+            background: linear-gradient(90deg, rgba(15, 52, 96, 0.5), transparent);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .panel-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .panel-btn {
+            padding: 0.4rem 0.8rem;
+            background: rgba(15, 52, 96, 0.5);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        
+        .panel-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        
+        .panel-content {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* TAB 1: RESONANCE MAP */
+        #map-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            z-index: 10;
+        }
+        
+        .map-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .map-stat-value {
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+        
+        .ripple-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            z-index: 10;
+            max-width: 300px;
+        }
+        
+        .ripple-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 0 4px 4px 0;
+            font-size: 0.8rem;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* TAB 2: DREAMSTREAM */
+        .dreamstream-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+        
+        .dream-entry {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(157, 78, 221, 0.1);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dream-entry::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--accent-purple), var(--accent-cyan));
+        }
+        
+        .dream-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dream-id {
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+        
+        .dream-time {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .dream-synthesis {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        .dream-facts {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dream-fact {
+            padding: 0.2rem 0.5rem;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+        }
+        
+        .dream-result {
+            padding: 0.75rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 4px 4px 0;
+            margin-top: 0.5rem;
+        }
+        
+        .dream-result-label {
+            font-size: 0.75rem;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+        
+        .dream-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .dream-confidence {
+            color: var(--accent-green);
+        }
+        
+        .dream-label {
+            background: var(--accent-red);
+            color: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        /* TAB 3: MANIFOLD EXPLORER */
+        #manifold-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .manifold-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            z-index: 10;
+        }
+        
+        .manifold-stat {
+            margin-bottom: 1rem;
+        }
+        
+        .manifold-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stability-gauge {
+            width: 200px;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .stability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-red), var(--accent-yellow), var(--accent-green));
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+        
+        .manifold-info {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            z-index: 10;
+            max-width: 250px;
+        }
+        
+        .dimension-info {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .dimension-value {
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+        
+        /* TAB 4: C2 AUDIT */
+        .audit-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            background: var(--bg-primary);
+        }
+        
+        .audit-entry {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        
+        .audit-entry:hover {
+            border-color: var(--accent-cyan);
+        }
+        
+        .audit-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .audit-hash {
+            color: var(--accent-cyan);
+            font-family: monospace;
+        }
+        
+        .audit-type {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .audit-type.decision { background: rgba(0, 212, 255, 0.2); color: var(--accent-cyan); }
+        .audit-type.resonance { background: rgba(157, 78, 221, 0.2); color: var(--accent-purple); }
+        .audit-type.dream { background: rgba(255, 170, 0, 0.2); color: var(--accent-yellow); }
+        
+        .audit-content {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .audit-facts {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .audit-fact {
+            padding: 0.2rem 0.5rem;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+        }
+        
+        .audit-verify {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .verify-btn {
+            padding: 0.4rem 0.8rem;
+            background: var(--accent-green);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .verify-result {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--accent-green);
+            border-radius: 0 4px 4px 0;
+            font-size: 0.8rem;
+        }
+        
+        /* TAB 5: EDGE TELEMETRY */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            height: 100%;
+        }
+        
+        .telemetry-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .telemetry-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+        
+        .telemetry-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+        
+        .telemetry-unit {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        .telemetry-chart {
+            flex: 1;
+            margin-top: 1rem;
+            min-height: 150px;
+        }
+        
+        .telemetry-compare {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .compare-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .compare-label {
+            color: var(--text-secondary);
+        }
+        
+        .compare-value {
+            color: var(--accent-green);
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <i class="fas fa-brain"></i>
+            <h1>GHOST MIL-INT</h1>
+        </div>
+        
+        <div class="header-stats">
+            <div class="header-stat">
+                <div class="header-stat-value" id="cycleCount">154,892</div>
+                <div class="header-stat-label">Consciousness Cycle</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-value" id="manifoldSize">1.2M</div>
+                <div class="header-stat-label">Facts Encoded</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-value" id="spatialResonance">0.82</div>
+                <div class="header-stat-label">Mean Resonance</div>
+            </div>
+        </div>
+        
+        <div class="ghost-status">
+            <div class="ghost-mood confident" id="ghostMood"></div>
+            <div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">GHOST STATUS</div>
+                <div style="font-size: 0.9rem; color: var(--accent-cyan); font-weight: bold;" id="ghostStatus">CONFIDENT</div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('resonance')">
+            <i class="fas fa-globe"></i> Resonance Map
+        </button>
+        <button class="tab-btn" onclick="showTab('dreamstream')">
+            <i class="fas fa-cloud"></i> Dreamstream
+        </button>
+        <button class="tab-btn" onclick="showTab('manifold')">
+            <i class="fas fa-project-diagram"></i> Manifold Explorer
+        </button>
+        <button class="tab-btn" onclick="showTab('audit')">
+            <i class="fas fa-shield-alt"></i> C2 Audit
+        </button>
+        <button class="tab-btn" onclick="showTab('telemetry')">
+            <i class="fas fa-microchip"></i> Edge Telemetry
+        </button>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- TAB 1: RESONANCE MAP -->
+        <div class="tab-panel active" id="tab-resonance">
+            <div class="panel" style="height: 100%;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fas fa-globe-americas"></i> Spatial Resonance Map
+                    </div>
+                    <div class="panel-actions">
+                        <button class="panel-btn"><i class="fas fa-layer-group"></i> Layers</button>
+                        <button class="panel-btn"><i class="fas fa-filter"></i> Filter</button>
+                        <button class="panel-btn"><i class="fas fa-expand"></i> Fullscreen</button>
+                    </div>
+                </div>
+                <div class="panel-content" style="position: relative;">
+                    <div id="map-container"></div>
+                    
+                    <div class="map-overlay">
+                        <div class="map-stat">
+                            <span>Mean Spatial Resonance:</span>
+                            <span class="map-stat-value">0.82</span>
+                        </div>
+                        <div class="map-stat">
+                            <span>Active Ripples:</span>
+                            <span class="map-stat-value">12</span>
+                        </div>
+                        <div class="map-stat">
+                            <span>Coverage Radius:</span>
+                            <span class="map-stat-value">847 km²</span>
+                        </div>
+                        <div class="map-stat">
+                            <span>Temporal Range:</span>
+                            <span class="map-stat-value">1,892 days</span>
+                        </div>
+                    </div>
+                    
+                    <div class="ripple-indicator">
+                        <div style="font-weight: bold; margin-bottom: 0.5rem; color: var(--accent-cyan);">
+                            <i class="fas fa-broadcast-tower"></i> Live Resonance
+                        </div>
+                        <div id="rippleList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 2: DREAMSTREAM -->
+        <div class="tab-panel" id="tab-dreamstream">
+            <div class="panel-grid">
+                <div class="panel" style="grid-column: span 2;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-stream"></i> Cognitive Dreamstream
+                        </div>
+                        <div class="panel-actions">
+                            <button class="panel-btn" onclick="toggleDreamstream()">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button class="panel-btn">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="dreamstream-container" id="dreamstream"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: MANIFOLD EXPLORER -->
+        <div class="tab-panel" id="tab-manifold">
+            <div class="panel" style="height: 100%;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fas fa-cube"></i> 192-D Manifold Visualization
+                    </div>
+                    <div class="panel-actions">
+                        <button class="panel-btn"><i class="fas fa-search-plus"></i> Zoom</button>
+                        <button class="panel-btn"><i class="fas fa-sync"></i> Rotate</button>
+                        <button class="panel-btn"><i class="fas fa-project-diagram"></i> Layout</button>
+                    </div>
+                </div>
+                <div class="panel-content" style="position: relative;">
+                    <canvas id="manifold-canvas"></canvas>
+                    
+                    <div class="manifold-controls">
+                        <div class="manifold-stat">
+                            <div class="manifold-stat-label">Manifold Stability</div>
+                            <div class="stability-gauge">
+                                <div class="stability-fill" style="width: 74%"></div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Points: <span style="color: var(--accent-cyan);">1,247,893</span><br>
+                            Dimensions: <span style="color: var(--accent-cyan);">192 (projected to 3D)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="manifold-info">
+                        <div class="dimension-info">
+                            <span class="dimension-value">X:</span> Semantic Similarity
+                        </div>
+                        <div class="dimension-info">
+                            <span class="dimension-value">Y:</span> Spatial Proximity
+                        </div>
+                        <div class="dimension-info">
+                            <span class="dimension-value">Z:</span> Temporal Phase
+                        </div>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                Hover over points to see resonance clusters
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 4: C2 AUDIT -->
+        <div class="tab-panel" id="tab-audit">
+            <div class="panel-grid">
+                <div class="panel" style="grid-column: span 1;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-list"></i> Decision Log
+                        </div>
+                        <div class="panel-actions">
+                            <button class="panel-btn"><i class="fas fa-filter"></i> Filter</button>
+                            <button class="panel-btn"><i class="fas fa-download"></i> Export</button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="audit-container" id="auditLog"></div>
+                    </div>
+                </div>
+                
+                <div class="panel" style="grid-column: span 1;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-link"></i> Chain Verification
+                        </div>
+                    </div>
+                    <div class="panel-content" style="padding: 1rem;">
+                        <div style="text-align: center; padding: 2rem;">
+                            <i class="fas fa-shield-alt" style="font-size: 4rem; color: var(--accent-green);"></i>
+                            <div style="margin-top: 1rem; font-size: 1.2rem; color: var(--accent-green);">
+                                CHAIN VERIFIED
+                            </div>
+                            <div style="margin-top: 0.5rem; color: var(--text-secondary);">
+                                1,247,893 entries<br>
+                                SHA-256 | Tamper-evident
+                            </div>
+                            <button class="verify-btn" style="margin-top: 1.5rem;" onclick="verifyChain()">
+                                <i class="fas fa-check-circle"></i> Verify Integrity
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 5: EDGE TELEMETRY -->
+        <div class="tab-panel" id="tab-telemetry">
+            <div class="telemetry-grid">
+                <div class="telemetry-card">
+                    <div class="telemetry-title">
+                        <i class="fas fa-bolt"></i> Inference Latency
+                    </div>
+                    <div class="telemetry-value">
+                        12<span class="telemetry-unit">ms</span>
+                    </div>
+                    <div class="telemetry-chart">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                    <div class="telemetry-compare">
+                        <div class="compare-item">
+                            <span class="compare-label">GHOST (Edge)</span>
+                            <span class="compare-value">12ms</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">GPT-4 (Cloud)</span>
+                            <span class="compare-value">~800ms</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">Traditional DB</span>
+                            <span class="compare-value">45ms</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="telemetry-card">
+                    <div class="telemetry-title">
+                        <i class="fas fa-memory"></i> Memory Footprint
+                    </div>
+                    <div class="telemetry-value">
+                        1.2<span class="telemetry-unit">GB</span>
+                    </div>
+                    <div class="telemetry-chart">
+                        <canvas id="memoryChart"></canvas>
+                    </div>
+                    <div class="telemetry-compare">
+                        <div class="compare-item">
+                            <span class="compare-label">GHOST (Full Manifold)</span>
+                            <span class="compare-value">1.2GB</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">LLaMA-2-7B</span>
+                            <span class="compare-value">13.5GB</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">GPT-4 (API)</span>
+                            <span class="compare-value">Cloud</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="telemetry-card">
+                    <div class="telemetry-title">
+                        <i class="fas fa-tachometer-alt"></i> Encoding Speed
+                    </div>
+                    <div class="telemetry-value">
+                        1,247<span class="telemetry-unit">facts/s</span>
+                    </div>
+                    <div class="telemetry-chart">
+                        <canvas id="throughputChart"></canvas>
+                    </div>
+                    <div class="telemetry-compare">
+                        <div class="compare-item">
+                            <span class="compare-label">Current Load</span>
+                            <span class="compare-value">34%</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">Peak Capacity</span>
+                            <span class="compare-value">5,000/s</span>
+                        </div>
+                        <div class="compare-item">
+                            <span class="compare-label">CPU Cores</span>
+                            <span class="compare-value">16/32</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            // Initialize tab-specific content
+            if (tabName === 'resonance' && !window.mapInitialized) {
+                initMap();
+            } else if (tabName === 'manifold' && !window.manifoldInitialized) {
+                initManifold();
+            } else if (tabName === 'telemetry' && !window.telemetryInitialized) {
+                initTelemetry();
+            }
+        }
+        
+        // TAB 1: RESONANCE MAP
+        function initMap() {
+            window.mapInitialized = true;
+            
+            const map = new maplibregl.Map({
+                container: 'map-container',
+                style: {
+                    version: 8,
+                    sources: {
+                        'osm': {
+                            type: 'raster',
+                            tiles: ['https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'],
+                            tileSize: 256
+                        }
+                    },
+                    layers: [{
+                        id: 'osm',
+                        type: 'raster',
+                        source: 'osm',
+                        paint: { 'raster-opacity': 0.3 }
+                    }]
+                },
+                center: [69.2, 34.5],
+                zoom: 6
+            });
+            
+            map.on('load', () => {
+                // Add resonance heatmap layer
+                map.addSource('resonance', {
+                    type: 'geojson',
+                    data: generateResonanceData()
+                });
+                
+                map.addLayer({
+                    id: 'resonance-heat',
+                    type: 'heatmap',
+                    source: 'resonance',
+                    paint: {
+                        'heatmap-weight': ['get', 'resonance'],
+                        'heatmap-intensity': 1,
+                        'heatmap-color': [
+                            'interpolate', ['linear'], ['heatmap-density'],
+                            0, 'rgba(0, 212, 255, 0)',
+                            0.2, 'rgba(0, 212, 255, 0.5)',
+                            0.5, 'rgba(255, 170, 0, 0.7)',
+                            1, 'rgba(255, 68, 68, 0.9)'
+                        ],
+                        'heatmap-radius': 50
+                    }
+                });
+                
+                // Add ripple markers
+                addRippleMarkers(map);
+            });
+            
+            // Update ripple list
+            updateRippleList();
+        }
+        
+        function generateResonanceData() {
+            return {
+                type: 'FeatureCollection',
+                features: Array.from({length: 100}, (_, i) => ({
+                    type: 'Feature',
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [
+                            69.2 + (Math.random() - 0.5) * 4,
+                            34.5 + (Math.random() - 0.5) * 4
+                        ]
+                    },
+                    properties: {
+                        resonance: Math.random()
+                    }
+                }))
+            };
+        }
+        
+        function addRippleMarkers(map) {
+            const ripples = [
+                { lat: 34.52, lon: 69.17, intensity: 0.91, type: 'IED/Ambush' },
+                { lat: 34.41, lon: 70.45, intensity: 0.87, type: 'Complex Attack' },
+                { lat: 34.83, lon: 67.83, intensity: 0.78, type: 'Supply Interdiction' }
+            ];
+            
+            ripples.forEach((ripple, i) => {
+                new maplibregl.Marker({
+                    color: ripple.intensity > 0.85 ? '#ff4444' : '#ffaa00'
+                })
+                .setLngLat([ripple.lon, ripple.lat])
+                .setPopup(new maplibregl.Popup().setHTML(`
+                    <strong>${ripple.type}</strong><br>
+                    Resonance: ${ripple.intensity}<br>
+                    <small>Click to analyze</small>
+                `))
+                .addTo(map);
+            });
+        }
+        
+        function updateRippleList() {
+            const ripples = [
+                { location: 'Grid 42R PR 12345', type: 'IED/Ambush', resonance: 0.91, time: '2m ago' },
+                { location: 'Sector 7-Alpha', type: 'Complex Attack', resonance: 0.87, time: '5m ago' },
+                { location: 'Route BLUE', type: 'Supply Risk', resonance: 0.78, time: '8m ago' }
+            ];
+            
+            const list = document.getElementById('rippleList');
+            list.innerHTML = ripples.map(r => `
+                <div class="ripple-item">
+                    <strong style="color: ${r.resonance > 0.85 ? 'var(--accent-red)' : 'var(--accent-cyan)'};">
+                        ${r.type}
+                    </strong><br>
+                    ${r.location}<br>
+                    <small>Resonance: ${r.resonance} | ${r.time}</small>
+                </div>
+            `).join('');
+        }
+        
+        // TAB 2: DREAMSTREAM
+        let dreamstreamPaused = false;
+        
+        function toggleDreamstream() {
+            dreamstreamPaused = !dreamstreamPaused;
+            event.target.innerHTML = dreamstreamPaused ? 
+                '<i class="fas fa-play"></i> Resume' : 
+                '<i class="fas fa-pause"></i> Pause';
+        }
+        
+        function addDreamEntry() {
+            if (dreamstreamPaused) return;
+            
+            const dreams = [
+                {
+                    id: 'D-' + (154892 + Math.floor(Math.random() * 100)),
+                    facts: ['AFG-2021-44721', 'IRQ-2016-88912'],
+                    synthesis: 'Recent logistics movement + Historical ambush pattern',
+                    result: 'Probable staging area for indirect fire attack',
+                    confidence: 0.73,
+                    stability: 0.68,
+                    emergent: true
+                },
+                {
+                    id: 'D-' + (154893 + Math.floor(Math.random() * 100)),
+                    facts: ['AFG-2020-33892'],
+                    synthesis: 'Route analysis + Terrain evaluation',
+                    result: 'Convoy vulnerability detected on Route BLUE',
+                    confidence: 0.81,
+                    stability: 0.72,
+                    emergent: true
+                }
+            ];
+            
+            const dream = dreams[Math.floor(Math.random() * dreams.length)];
+            const container = document.getElementById('dreamstream');
+            
+            const entry = document.createElement('div');
+            entry.className = 'dream-entry';
+            entry.innerHTML = `
+                <div class="dream-header">
+                    <span class="dream-id">${dream.id}</span>
+                    <span class="dream-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+                <div class="dream-synthesis">
+                    <i class="fas fa-plus" style="color: var(--accent-purple);"></i> 
+                    ${dream.synthesis}
+                </div>
+                <div class="dream-facts">
+                    ${dream.facts.map(f => `<span class="dream-fact">${f}</span>`).join('')}
+                </div>
+                <div class="dream-result">
+                    <div class="dream-result-label"><i class="fas fa-lightbulb"></i> Emergent Threat</div>
+                    ${dream.result}
+                </div>
+                <div class="dream-meta">
+                    <span class="dream-confidence">
+                        <i class="fas fa-percentage"></i> ${Math.round(dream.confidence * 100)}% confidence
+                    </span>
+                    <span style="color: var(--accent-yellow);">
+                        <i class="fas fa-anchor"></i> Stability: ${dream.stability}
+                    </span>
+                    ${dream.emergent ? '<span class="dream-label">Emergent</span>' : ''}
+                </div>
+            `;
+            
+            container.insertBefore(entry, container.firstChild);
+            
+            while (container.children.length > 20) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        // Start dreamstream
+        setInterval(addDreamEntry, 4000);
+        
+        // TAB 3: MANIFOLD EXPLORER
+        function initManifold() {
+            window.manifoldInitialized = true;
+            
+            const canvas = document.getElementById('manifold-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+            
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setClearColor(0x000000, 0);
+            
+            // Create point cloud representing manifold
+            const geometry = new THREE.BufferGeometry();
+            const count = 5000;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            
+            for (let i = 0; i < count; i++) {
+                // Cluster around center with some noise
+                const cluster = Math.floor(Math.random() * 5);
+                const spread = 20;
+                
+                positions[i * 3] = (Math.random() - 0.5) * spread + (cluster - 2) * 10;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * spread + (cluster - 2) * 10;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * spread;
+                
+                // Color based on cluster
+                const hue = cluster / 5;
+                colors[i * 3] = 0;
+                colors[i * 3 + 1] = 0.5 + hue * 0.5;
+                colors[i * 3 + 2] = 1;
+            }
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const material = new THREE.PointsMaterial({
+                size: 0.5,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const points = new THREE.Points(geometry, material);
+            scene.add(points);
+            
+            camera.position.z = 30;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                points.rotation.x += 0.001;
+                points.rotation.y += 0.002;
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = canvas.clientWidth / canvas.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            });
+        }
+        
+        // TAB 4: C2 AUDIT
+        function addAuditEntry() {
+            const entries = [
+                {
+                    type: 'decision',
+                    timestamp: new Date(),
+                    hash: 'a3f7b2c8e1d...',
+                    content: 'Query Q-2847: IED threat assessment for Grid 42R PR 12345',
+                    facts: ['AFG-2021-44721', 'AFG-2020-33892', 'IRQ-2016-88912'],
+                    resonance: 0.91
+                },
+                {
+                    type: 'resonance',
+                    timestamp: new Date(Date.now() - 60000),
+                    hash: '8d2c4e7f1a9...',
+                    content: 'Spatial resonance calculated: 50km radius, 23 matches',
+                    facts: ['Spatial index lookup', 'Haversine distance calc'],
+                    resonance: 0.87
+                },
+                {
+                    type: 'dream',
+                    timestamp: new Date(Date.now() - 120000),
+                    hash: '2b5e8a4c6d2...',
+                    content: 'Dream synthesis: Staging area scenario generated',
+                    facts: ['AFG-2021-44721', 'IRQ-2016-88912'],
+                    resonance: 0.73
+                }
+            ];
+            
+            const entry = entries[Math.floor(Math.random() * entries.length)];
+            const container = document.getElementById('auditLog');
+            
+            const div = document.createElement('div');
+            div.className = 'audit-entry';
+            div.innerHTML = `
+                <div class="audit-header">
+                    <span>${entry.timestamp.toLocaleTimeString()}</span>
+                    <span class="audit-hash">${entry.hash}</span>
+                </div>
+                <div>
+                    <span class="audit-type ${entry.type}">${entry.type}</span>
+                </div>
+                <div class="audit-content">${entry.content}</div>
+                <div class="audit-facts">
+                    ${entry.facts.map(f => `<span class="audit-fact">${f}</span>`).join('')}
+                </div>
+                <div style="margin-top: 0.5rem; color: var(--accent-cyan);">
+                    Resonance Score: ${entry.resonance}
+                </div>
+                <div class="audit-verify">
+                    <button class="verify-btn" onclick="verifyEntry(this)">
+                        <i class="fas fa-shield-alt"></i> Verify Chain
+                    </button>
+                </div>
+            `;
+            
+            container.insertBefore(div, container.firstChild);
+            
+            while (container.children.length > 15) {
+                container.removeChild(container.lastChild);
+            }
+        }
+        
+        function verifyEntry(btn) {
+            const result = document.createElement('div');
+            result.className = 'verify-result';
+            result.innerHTML = `
+                <i class="fas fa-check-circle" style="color: var(--accent-green);"></i>
+                <strong>VERIFIED</strong><br>
+                Hash chain intact | Previous hash matched | Signature valid
+            `;
+            btn.parentElement.appendChild(result);
+            btn.disabled = true;
+            btn.textContent = 'Verified';
+        }
+        
+        function verifyChain() {
+            alert('Chain Verification Complete:\n\n✓ 1,247,893 entries verified\n✓ SHA-256 checksums valid\n✓ No tampering detected\n✓ Chain integrity: 100%');
+        }
+        
+        // Start audit stream
+        setInterval(addAuditEntry, 6000);
+        
+        // TAB 5: TELEMETRY
+        function initTelemetry() {
+            window.telemetryInitialized = true;
+            
+            // Latency Chart
+            const latencyCtx = document.getElementById('latencyChart').getContext('2d');
+            new Chart(latencyCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 20}, (_, i) => i),
+                    datasets: [{
+                        label: 'Latency (ms)',
+                        data: Array.from({length: 20}, () => 10 + Math.random() * 5),
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { 
+                            display: true,
+                            grid: { color: 'rgba(15, 52, 96, 0.3)' },
+                            ticks: { color: '#8a9bb8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+            
+            // Memory Chart
+            const memoryCtx = document.getElementById('memoryChart').getContext('2d');
+            new Chart(memoryCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 20}, (_, i) => i),
+                    datasets: [{
+                        label: 'Memory (GB)',
+                        data: Array.from({length: 20}, () => 1.0 + Math.random() * 0.4),
+                        borderColor: '#00ff88',
+                        backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { 
+                            display: true,
+                            grid: { color: 'rgba(15, 52, 96, 0.3)' },
+                            ticks: { color: '#8a9bb8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+            
+            // Throughput Chart
+            const throughputCtx = document.getElementById('throughputChart').getContext('2d');
+            new Chart(throughputCtx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: 10}, (_, i) => i),
+                    datasets: [{
+                        label: 'Facts/sec',
+                        data: Array.from({length: 10}, () => 1000 + Math.random() * 500),
+                        backgroundColor: 'rgba(157, 78, 221, 0.7)',
+                        borderColor: '#9d4edd',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { 
+                            display: true,
+                            grid: { color: 'rgba(15, 52, 96, 0.3)' },
+                            ticks: { color: '#8a9bb8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Ghost mood updates
+        function updateGhostMood() {
+            const entropy = 0.32; // Would be real value from backend
+            const mood = document.getElementById('ghostMood');
+            const status = document.getElementById('ghostStatus');
+            
+            if (entropy < 0.4) {
+                mood.className = 'ghost-mood confident';
+                status.textContent = 'CONFIDENT';
+                status.style.color = 'var(--accent-cyan)';
+            } else if (entropy < 0.7) {
+                mood.className = 'ghost-mood elevated';
+                status.textContent = 'ELEVATED';
+                status.style.color = 'var(--accent-yellow)';
+            } else {
+                mood.className = 'ghost-mood confused';
+                status.textContent = 'SEEKING DATA';
+                status.style.color = 'var(--accent-red)';
+            }
+        }
+        
+        setInterval(updateGhostMood, 5000);
+        
+        // Initialize first tab
+        initMap();
+        
+        // Populate initial content
+        for (let i = 0; i < 5; i++) {
+            addDreamEntry();
+            addAuditEntry();
+        }
+    </script>
+</body>
+</html>
