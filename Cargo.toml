@@ -44,7 +44,7 @@ rand = "0.8"
 ort = { version = "2.0.0-rc.12", features = ["load-dynamic", "ndarray"] }
 tokenizers = "0.19"
 reqwest = { version = "0.12", features = ["blocking"] }
-chrono = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
 ctrlc = "3.4"
 
 # Dashboard web server dependencies
@@ -52,7 +52,8 @@ axum = { version = "0.7", features = ["ws"], optional = true }
 tokio = { version = "1.35", features = ["full"], optional = true }
 tracing = { version = "0.1", optional = true }
 tracing-subscriber = { version = "0.3", optional = true }
+futures-util = { version = "0.3", optional = true }
 
 [features]
 default = []
-dashboard = ["axum", "tokio", "tracing", "tracing-subscriber"]
+dashboard = ["axum", "tokio", "tracing", "tracing-subscriber", "futures-util"]
