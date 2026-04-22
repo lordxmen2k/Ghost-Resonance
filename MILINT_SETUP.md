@@ -399,17 +399,27 @@ For higher event throughput (1000+ events/sec) or distributed setups:
 # Build the stream feeder
 cargo build --release --bin stream_feeder --features dashboard
 
-# Run it separately (generates events at configurable rates)
+# Terminal 1: Start stream feeder (WebSocket server on port 9001)
 ./target/release/stream_feeder
+# Output:
+# [WS] WebSocket server listening on ws://0.0.0.0:9001
+# [WS] Dashboard can connect to: ws://localhost:9001/feed
 
-# In another terminal, run dashboard with external stream
+# Terminal 2: Start dashboard (connects to feeder via WebSocket)
 cargo run --release --bin dashboard -- --external-stream ws://localhost:9001
 ```
+
+**What the stream_feeder does:**
+- Starts a WebSocket server on **port 9001**
+- Generates synthetic ACLED-style events at configurable rates
+- Streams events to all connected clients in real-time
+- Can handle multiple concurrent dashboard connections
 
 **When to use external feeder:**
 - Stress testing with 1000+ events/second
 - Distributed architecture (feeder on one machine, dashboard on another)
 - Custom event patterns for specific scenarios
+- Multiple dashboards connecting to single event source
 
 **Default (built-in) is sufficient for:**
 - VC demos

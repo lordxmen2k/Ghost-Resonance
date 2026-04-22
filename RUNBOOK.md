@@ -175,15 +175,18 @@ The dashboard generates synthetic events internally. No separate process needed.
 ```
 
 #### Mode 2: External Stream Feeder (Advanced)
-Run `stream_feeder` as a separate process for higher throughput or custom data.
+Run `stream_feeder` as a separate WebSocket server for higher throughput or distributed setups.
 
 ```bash
-# Terminal 1: Start stream feeder (generates events)
+# Terminal 1: Start stream feeder (WebSocket server on port 9001)
 ./target/release/stream_feeder
+# Output: [WS] WebSocket server listening on ws://0.0.0.0:9001
 
-# Terminal 2: Start dashboard (receives events via WebSocket)
+# Terminal 2: Start dashboard (connects to feeder via WebSocket)
 ./target/release/dashboard --external-stream ws://localhost:9001
 ```
+
+The stream_feeder starts a **WebSocket server on port 9001** that streams events to any connected client.
 
 | Mode | Use Case | Events/sec | Setup Complexity |
 |------|----------|------------|------------------|
