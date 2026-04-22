@@ -249,8 +249,8 @@ impl EternalPool {
                                     status: "ACTIVE".to_string(),
                                 };
                                 dashboard.active_alerts.push(alert);
-                                // Keep only last 50 alerts
-                                if dashboard.active_alerts.len() > 50 {
+                                // Keep last 100 alerts for comprehensive SITREP export
+                                if dashboard.active_alerts.len() > 100 {
                                     dashboard.active_alerts.remove(0);
                                 }
                                 drop(dashboard);

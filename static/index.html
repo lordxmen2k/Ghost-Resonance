@@ -1219,7 +1219,7 @@
         }
         
         function exportLog() {
-            const eventsHtml = importantEvents.slice(0, 15).map(e => `
+            const eventsHtml = importantEvents.slice(0, 50).map(e => `
                 <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td>${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
             
