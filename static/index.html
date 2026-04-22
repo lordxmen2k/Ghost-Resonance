@@ -180,7 +180,7 @@
         .ghost-state { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 0.05rem; }
         .ghost-sub { font-size: 0.6rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
         
-        /* GHOST Predictive Gauge - Motorcycle Style */
+        /* GHOST Predictive Gauge - Motorcycle Tachometer Style */
         .gauge-card {
             flex: 0.8;
             min-height: 0;
@@ -192,29 +192,45 @@
         }
         .gauge-container {
             position: relative;
-            width: 140px;
-            height: 80px;
+            width: 160px;
+            height: 90px;
         }
         .gauge-svg {
             width: 100%;
             height: 100%;
         }
+        /* Color zones - distinct bands like a motorcycle gauge */
+        .gauge-zone-green {
+            fill: none;
+            stroke: var(--green);
+            stroke-width: 14;
+            stroke-linecap: butt;
+        }
+        .gauge-zone-yellow {
+            fill: none;
+            stroke: var(--yellow);
+            stroke-width: 14;
+            stroke-linecap: butt;
+        }
+        .gauge-zone-red {
+            fill: none;
+            stroke: var(--red);
+            stroke-width: 14;
+            stroke-linecap: butt;
+        }
         .gauge-bg {
             fill: none;
             stroke: var(--border);
-            stroke-width: 12;
+            stroke-width: 14;
             stroke-linecap: round;
-        }
-        .gauge-fill {
-            fill: none;
-            stroke-width: 12;
-            stroke-linecap: round;
-            transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
         }
         .gauge-needle {
-            fill: var(--red);
-            transition: transform 0.5s ease;
-            transform-origin: 70px 70px;
+            fill: #fff;
+            stroke: var(--red);
+            stroke-width: 1;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: 80px 80px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }
         .gauge-center {
             fill: var(--panel);
@@ -226,7 +242,7 @@
             margin-top: 0.3rem;
         }
         .gauge-value {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: 800;
             color: var(--text);
         }
@@ -237,8 +253,9 @@
             letter-spacing: 1px;
         }
         .gauge-ticks {
-            font-size: 0.4rem;
+            font-size: 0.45rem;
             fill: var(--dim);
+            font-weight: 600;
         }
         
         /* GHOST Intelligence Log */
@@ -710,32 +727,34 @@
             <!-- GHOST Predictive Threat Gauge -->
             <div class="card gauge-card">
                 <div class="gauge-container">
-                    <svg class="gauge-svg" viewBox="0 0 140 80">
-                        <!-- Background arc (GREEN to RED gradient) -->
-                        <defs>
-                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" style="stop-color:var(--green)" />
-                                <stop offset="50%" style="stop-color:var(--yellow)" />
-                                <stop offset="100%" style="stop-color:var(--red)" />
-                            </linearGradient>
-                        </defs>
-                        <!-- Background track -->
-                        <path class="gauge-bg" d="M 20 70 A 50 50 0 0 1 120 70" />
-                        <!-- Fill arc (animated) -->
-                        <path id="gaugeFill" class="gauge-fill" d="M 20 70 A 50 50 0 0 1 120 70" 
-                              stroke="url(#gaugeGradient)" stroke-dasharray="157" stroke-dashoffset="157" />
-                        <!-- Center dot -->
-                        <circle class="gauge-center" cx="70" cy="70" r="8" />
+                    <svg class="gauge-svg" viewBox="0 0 160 90">
+                        <!-- Background track (full arc) -->
+                        <path class="gauge-bg" d="M 20 80 A 60 60 0 0 1 140 80" />
+                        
+                        <!-- GREEN zone: 0-30% (safe) -->
+                        <path class="gauge-zone-green" d="M 20 80 A 60 60 0 0 1 50 28" />
+                        
+                        <!-- YELLOW zone: 30-60% (caution) -->
+                        <path class="gauge-zone-yellow" d="M 50 28 A 60 60 0 0 1 110 28" />
+                        
+                        <!-- RED zone: 60-100% (danger) -->
+                        <path class="gauge-zone-red" d="M 110 28 A 60 60 0 0 1 140 80" />
+                        
+                        <!-- Center pivot -->
+                        <circle class="gauge-center" cx="80" cy="80" r="10" />
+                        
                         <!-- Needle (animated) -->
-                        <polygon id="gaugeNeedle" class="gauge-needle" points="70,70 68,25 70,20 72,25" transform="rotate(-90 70 70)" />
+                        <polygon id="gaugeNeedle" class="gauge-needle" points="80,80 77,25 80,18 83,25" transform="rotate(-90 80 80)" />
+                        
                         <!-- Tick marks -->
-                        <text class="gauge-ticks" x="15" y="75">LOW</text>
-                        <text class="gauge-ticks" x="65" y="15">HIGH</text>
-                        <text class="gauge-ticks" x="120" y="75">CRIT</text>
+                        <text class="gauge-ticks" x="10" y="85">LOW</text>
+                        <text class="gauge-ticks" x="72" y="12">ELEVATED</text>
+                        <text class="gauge-ticks" x="135" y="85">CRIT</text>
                     </svg>
                 </div>
                 <div class="gauge-label">
                     <div class="gauge-value" id="gaugeValue">0%</div>
+                    <div class="gauge-status" id="gaugeStatus" style="font-size: 0.7rem; font-weight: 700; color: var(--green); margin-top: 0.2rem;">STABLE</div>
                     <div class="gauge-title">GHOST Threat Assessment</div>
                 </div>
             </div>
@@ -1031,25 +1050,34 @@
         
         function updateGauge(value) {
             // value is 0-100
-            const maxOffset = 157; // Full arc length
-            const offset = maxOffset - (value / 100 * maxOffset);
-            
-            // Update fill arc
-            document.getElementById('gaugeFill').style.strokeDashoffset = offset;
-            
-            // Update needle rotation (-90 to +90 degrees)
+            // Update needle rotation (-90 to +90 degrees, total 180 degree sweep)
             const angle = -90 + (value / 100 * 180);
-            document.getElementById('gaugeNeedle').setAttribute('transform', `rotate(${angle} 70 70)`);
+            document.getElementById('gaugeNeedle').setAttribute('transform', `rotate(${angle} 80 80)`);
             
             // Update value text
             document.getElementById('gaugeValue').textContent = Math.round(value) + '%';
             
-            // Color based on threat
+            // Update status text and color based on zone
+            const statusEl = document.getElementById('gaugeStatus');
             const valEl = document.getElementById('gaugeValue');
-            if (value < 30) valEl.style.color = 'var(--green)';
-            else if (value < 60) valEl.style.color = 'var(--yellow)';
-            else if (value < 80) valEl.style.color = '#ff6600'; // Orange
-            else valEl.style.color = 'var(--red)';
+            
+            if (value < 30) {
+                statusEl.textContent = 'STABLE';
+                statusEl.style.color = 'var(--green)';
+                valEl.style.color = 'var(--green)';
+            } else if (value < 60) {
+                statusEl.textContent = 'ELEVATED';
+                statusEl.style.color = 'var(--yellow)';
+                valEl.style.color = 'var(--yellow)';
+            } else if (value < 80) {
+                statusEl.textContent = 'HIGH';
+                statusEl.style.color = '#ff6600'; // Orange
+                valEl.style.color = '#ff6600';
+            } else {
+                statusEl.textContent = 'CRITICAL';
+                statusEl.style.color = 'var(--red)';
+                valEl.style.color = 'var(--red)';
+            }
         }
         
         // Add REAL intelligence log from server metrics
