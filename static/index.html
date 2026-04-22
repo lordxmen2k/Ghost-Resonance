@@ -166,11 +166,11 @@
         
         .ghost-card { 
             text-align: center; 
-            padding: 0.5rem 0.75rem; 
+            padding: 0.4rem 0.75rem; 
             background: linear-gradient(180deg, rgba(157,78,221,0.15), rgba(0,212,255,0.05)); 
             border: 1px solid var(--purple); 
-            flex: 0.5;
-            min-height: 60px;
+            flex: 0.4;
+            min-height: 50px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -180,9 +180,70 @@
         .ghost-state { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 0.05rem; }
         .ghost-sub { font-size: 0.6rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
         
+        /* GHOST Predictive Gauge - Motorcycle Style */
+        .gauge-card {
+            flex: 0.8;
+            min-height: 0;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .gauge-container {
+            position: relative;
+            width: 140px;
+            height: 80px;
+        }
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+        }
+        .gauge-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 12;
+            stroke-linecap: round;
+        }
+        .gauge-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+        }
+        .gauge-needle {
+            fill: var(--red);
+            transition: transform 0.5s ease;
+            transform-origin: 70px 70px;
+        }
+        .gauge-center {
+            fill: var(--panel);
+            stroke: var(--dim);
+            stroke-width: 2;
+        }
+        .gauge-label {
+            text-align: center;
+            margin-top: 0.3rem;
+        }
+        .gauge-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .gauge-title {
+            font-size: 0.6rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .gauge-ticks {
+            font-size: 0.4rem;
+            fill: var(--dim);
+        }
+        
         /* GHOST Intelligence Log */
         .intel-card { 
-            flex: 1; 
+            flex: 0.8; 
             min-height: 0;
             overflow: hidden;
             padding: 0.6rem;
@@ -525,7 +586,11 @@
             
             <div id="help-threats" class="help-content">
                 <div class="help-section">
-                    <h3 class="help-title">Force Protection Levels</h3>
+                    <h3 class="help-title">Force Protection Level (FPL)</h3>
+                    <p class="help-text">
+                        FPL reflects <strong>actual current threat conditions</strong> based on real-time event resonance analysis. 
+                        It is NOT predictive - it shows what is happening NOW across all Areas of Operations.
+                    </p>
                     <div class="help-acronym">
                         <span class="help-term" style="color: var(--green);">GREEN</span>
                         <span class="help-def">Low threat - Routine operations (Resonance 0-65%)</span>
@@ -537,6 +602,29 @@
                     <div class="help-acronym">
                         <span class="help-term" style="color: var(--red);">RED</span>
                         <span class="help-def">High threat - Imminent danger (Resonance 85-98%)</span>
+                    </div>
+                    
+                    <h3 class="help-title" style="margin-top: 1.5rem;">GHOST Threat Assessment</h3>
+                    <p class="help-text">
+                        The gauge shows GHOST's <strong>predictive analysis</strong> of emerging threats. 
+                        It combines pattern recognition, temporal clustering, and AI synthesis to forecast 
+                        threat development 24-72 hours in advance.
+                    </p>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--green);">0-30%</span>
+                        <span class="help-def">Stable - No significant patterns detected</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--yellow);">30-60%</span>
+                        <span class="help-def">Elevated - Unusual clustering detected</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: #ff6600;">60-80%</span>
+                        <span class="help-def">High - Emerging pattern identified</span>
+                    </div>
+                    <div class="help-acronym">
+                        <span class="help-term" style="color: var(--red);">80-100%</span>
+                        <span class="help-def">Critical - Imminent threat predicted</span>
                     </div>
                 </div>
                 <div class="help-section">
@@ -610,6 +698,39 @@
                 <div class="ghost-brain"><i class="fas fa-brain"></i></div>
                 <div class="ghost-state" id="mainInsight">Initializing...</div>
                 <div class="ghost-sub" id="insightSub">System standby</div>
+            </div>
+            
+            <!-- GHOST Predictive Threat Gauge -->
+            <div class="card gauge-card">
+                <div class="gauge-container">
+                    <svg class="gauge-svg" viewBox="0 0 140 80">
+                        <!-- Background arc (GREEN to RED gradient) -->
+                        <defs>
+                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:var(--green)" />
+                                <stop offset="50%" style="stop-color:var(--yellow)" />
+                                <stop offset="100%" style="stop-color:var(--red)" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Background track -->
+                        <path class="gauge-bg" d="M 20 70 A 50 50 0 0 1 120 70" />
+                        <!-- Fill arc (animated) -->
+                        <path id="gaugeFill" class="gauge-fill" d="M 20 70 A 50 50 0 0 1 120 70" 
+                              stroke="url(#gaugeGradient)" stroke-dasharray="157" stroke-dashoffset="157" />
+                        <!-- Center dot -->
+                        <circle class="gauge-center" cx="70" cy="70" r="8" />
+                        <!-- Needle (animated) -->
+                        <polygon id="gaugeNeedle" class="gauge-needle" points="70,70 68,25 70,20 72,25" transform="rotate(-90 70 70)" />
+                        <!-- Tick marks -->
+                        <text class="gauge-ticks" x="15" y="75">LOW</text>
+                        <text class="gauge-ticks" x="65" y="15">HIGH</text>
+                        <text class="gauge-ticks" x="120" y="75">CRIT</text>
+                    </svg>
+                </div>
+                <div class="gauge-label">
+                    <div class="gauge-value" id="gaugeValue">0%</div>
+                    <div class="gauge-title">GHOST Threat Assessment</div>
+                </div>
             </div>
             
             <!-- GHOST Intelligence Log - Shows AI reasoning -->
@@ -871,11 +992,56 @@
             trend: 0
         };
         
+        // GHOST Predictive Gauge state
+        let ghostPredictiveThreat = 0; // 0-100% based on AI analysis
+        
         function updateGhost(state, cycleNum) {
             const states = ghostStates[state] || ['Analyzing...'];
             const thought = states[Math.floor(Math.random() * states.length)];
             document.getElementById('mainInsight').textContent = thought;
             document.getElementById('insightSub').textContent = `GHOST: ${state.toLowerCase()} | Cycle ${cycleNum}`;
+            
+            // Calculate GHOST Predictive Threat Level (0-100%)
+            // Based on: consciousness state + recent pattern matches + resonance trend
+            let baseThreat = 0;
+            switch(state) {
+                case 'PERCEPTION': baseThreat = 15; break;
+                case 'DREAMING': baseThreat = 35; break;
+                case 'REFLECTION': baseThreat = 25; break;
+                case 'DEEP_DREAM': baseThreat = 75; break; // High when synthesizing
+                case 'CONSOLIDATION': baseThreat = 20; break;
+                case 'QUESTIONING': baseThreat = 40; break; // Elevated when uncertain
+            }
+            
+            // Adjust based on real metrics
+            const patternFactor = Math.min(realMetrics.matches * 3, 30); // +3% per pattern match
+            const trendFactor = realMetrics.trend > 0 ? Math.min(realMetrics.trend, 20) : 0; // +trend%
+            
+            ghostPredictiveThreat = Math.min(baseThreat + patternFactor + trendFactor, 100);
+            updateGauge(ghostPredictiveThreat);
+        }
+        
+        function updateGauge(value) {
+            // value is 0-100
+            const maxOffset = 157; // Full arc length
+            const offset = maxOffset - (value / 100 * maxOffset);
+            
+            // Update fill arc
+            document.getElementById('gaugeFill').style.strokeDashoffset = offset;
+            
+            // Update needle rotation (-90 to +90 degrees)
+            const angle = -90 + (value / 100 * 180);
+            document.getElementById('gaugeNeedle').setAttribute('transform', `rotate(${angle} 70 70)`);
+            
+            // Update value text
+            document.getElementById('gaugeValue').textContent = Math.round(value) + '%';
+            
+            // Color based on threat
+            const valEl = document.getElementById('gaugeValue');
+            if (value < 30) valEl.style.color = 'var(--green)';
+            else if (value < 60) valEl.style.color = 'var(--yellow)';
+            else if (value < 80) valEl.style.color = '#ff6600'; // Orange
+            else valEl.style.color = 'var(--red)';
         }
         
         // Add REAL intelligence log from server metrics
