@@ -530,15 +530,15 @@
             color: var(--text);
             flex: 1;
             word-break: break-word;
-            display: flex;
-            align-items: baseline;
-            gap: 0.4rem;
+            white-space: normal;
         }
         .intel-emoji {
             display: inline-block;
-            width: 1.5em;
+            width: 1.8em;
+            min-width: 1.8em;
             text-align: center;
-            flex-shrink: 0;
+            margin-right: 0.3em;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
         }
         .intel-match { color: var(--green); }
         .intel-pattern { color: var(--yellow); }
@@ -1703,8 +1703,8 @@
             const entry = document.createElement('div');
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
             
-            // Extract emoji (first character if it's an emoji) for alignment
-            const emojiMatch = intelText.match(/^[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/u);
+            // Extract emoji (including variation selectors) for alignment
+            const emojiMatch = intelText.match(/^[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}][\uFE00-\uFE0F]?/u);
             let emojiHtml = '';
             let textContent = intelText;
             if (emojiMatch) {
@@ -1713,10 +1713,7 @@
             }
             
             entry.className = entryClass;
-            entry.innerHTML = `
-                <span class="intel-time">${time}</span>
-                <span class="intel-text ${typeClass}">${emojiHtml}${textContent}</span>
-            `;
+            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + textContent + '</span>';
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 15) log.removeChild(log.lastChild);
         }
@@ -1745,8 +1742,8 @@
                 typeClass = 'analysis-network';
             }
             
-            // Extract emoji (first character if it's an emoji) for alignment
-            const emojiMatch = msg.match(/^[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/u);
+            // Extract emoji (including variation selectors) for alignment
+            const emojiMatch = msg.match(/^[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}][\uFE00-\uFE0F]?/u);
             let emojiHtml = '';
             let textContent = msg;
             if (emojiMatch) {
@@ -1755,10 +1752,7 @@
             }
             
             entry.className = entryClass;
-            entry.innerHTML = `
-                <span class="intel-time">${time}</span>
-                <span class="intel-text ${typeClass}">${emojiHtml}${textContent}</span>
-            `;
+            entry.innerHTML = '<span class="intel-time">' + time + '</span><span class="intel-text ' + typeClass + '">' + emojiHtml + textContent + '</span>';
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 15) log.removeChild(log.lastChild);
         }
