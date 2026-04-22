@@ -265,7 +265,7 @@
         .ghost-state { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 0.05rem; }
         .ghost-sub { font-size: 0.6rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
         
-        /* GHOST Predictive Gauge - Motorcycle Tachometer Style */
+        /* GHOST Predictive Gauge - Seamless Glass Design */
         .gauge-card {
             flex: 0.8;
             min-height: 0;
@@ -274,40 +274,43 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            background: linear-gradient(180deg, rgba(0, 212, 255, 0.08), rgba(10, 30, 60, 0.3));
         }
         .gauge-container {
             position: relative;
             width: 160px;
             height: 90px;
+            filter: drop-shadow(0 0 10px rgba(0, 212, 255, 0.3));
         }
         .gauge-svg {
             width: 100%;
             height: 100%;
         }
-        /* Color zones - distinct bands like a motorcycle gauge */
+        /* Color zones - Seamless glass gauge */
         .gauge-zone {
             fill: none;
-            stroke-width: 14;
-            stroke-linecap: butt;
-            transition: opacity 0.3s ease, stroke-width 0.3s ease;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: all 0.3s ease;
         }
         .gauge-zone.active {
-            stroke-width: 18;
-            filter: drop-shadow(0 0 8px currentColor);
+            stroke-width: 14;
+            filter: drop-shadow(0 0 12px currentColor);
         }
         .gauge-zone.inactive {
-            opacity: 0.15;
+            opacity: 0.2;
         }
         .gauge-bg {
             fill: none;
-            stroke: var(--border);
-            stroke-width: 14;
+            stroke: rgba(0, 212, 255, 0.15);
+            stroke-width: 12;
             stroke-linecap: round;
         }
         .gauge-center {
-            fill: var(--panel);
-            stroke: var(--dim);
+            fill: rgba(10, 30, 60, 0.8);
+            stroke: var(--cyan);
             stroke-width: 2;
+            filter: drop-shadow(0 0 5px rgba(0, 212, 255, 0.5));
         }
         .gauge-label {
             text-align: center;
