@@ -891,7 +891,6 @@
                 }
                 // Parse REAL intelligence metrics from server
                 if (msg.includes('INTEL:')) {
-                    console.log('[INTEL] Received:', msg);
                     const match = msg.match(/INTEL: connections=(\d+), actors=(\d+), clusters=(\d+), matches=(\d+), avg_res=([\d.]+)%, trend=([\d.+-]+)%/);
                     if (match) {
                         realMetrics.connections = parseInt(match[1]);
@@ -900,10 +899,7 @@
                         realMetrics.matches = parseInt(match[4]);
                         realMetrics.avgRes = parseFloat(match[5]);
                         realMetrics.trend = parseFloat(match[6]);
-                        console.log('[INTEL] Parsed metrics:', realMetrics);
                         addRealIntelLog();
-                    } else {
-                        console.log('[INTEL] Failed to parse message');
                     }
                 }
             };
@@ -1083,12 +1079,8 @@
         
         // Add REAL intelligence log from server metrics
         function addRealIntelLog() {
-            console.log('[INTEL] addRealIntelLog called with metrics:', realMetrics);
             const log = document.getElementById('intelLog');
-            if (!log) {
-                console.error('[INTEL] intelLog element not found!');
-                return;
-            }
+            if (!log) return;
             if (log.children.length === 1 && log.children[0].textContent.includes('Waiting')) {
                 log.innerHTML = '';
             }
@@ -1119,13 +1111,8 @@
             }
             
             // Deduplication - skip if same as last entry
-            if (intelText === lastIntelLog) {
-                console.log('[INTEL] Skipping duplicate:', intelText);
-                return;
-            }
+            if (intelText === lastIntelLog) return;
             lastIntelLog = intelText;
-            
-            console.log('[INTEL] Generated text:', intelText, 'type:', type);
             
             const entry = document.createElement('div');
             entry.className = 'intel-entry';
@@ -1137,7 +1124,6 @@
             `;
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 8) log.removeChild(log.lastChild);
-            console.log('[INTEL] Entry added to log');
         }
         
 
