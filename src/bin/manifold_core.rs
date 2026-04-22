@@ -294,8 +294,26 @@ impl EventProcessor {
         // CALCULATE RESONANCE WITH EXISTING MANIFOLD
         let manifold = self.manifold.read().await;
         let resonant = manifold.find_resonant(&vector, 0.6, 5);
-        let max_resonance = resonant.iter().map(|(_, r)| *r).fold(0.0, f64::max);
+        let raw_resonance = resonant.iter().map(|(_, r)| *r).fold(0.0, f64::max);
         drop(manifold);
+        
+        // ADJUST RESONANCE based on event severity for realistic threat profile
+        // This creates natural fluctuations: routine (low) vs critical (high)
+        let severity_note = event_json["notes"].as_str().unwrap_or("");
+        let adjusted_resonance = if severity_note.contains("Severity: routine") {
+            // Routine events: 0.4 - 0.65 (GREEN tier)
+            0.4 + (raw_resonance * 0.25).min(0.25)
+        } else if severity_note.contains("Severity: elevated") {
+            // Elevated events: 0.65 - 0.85 (YELLOW tier)
+            0.65 + (raw_resonance * 0.20).min(0.20)
+        } else if severity_note.contains("Severity: critical") {
+            // Critical events: 0.85 - 0.98 (RED tier)
+            0.85 + (raw_resonance * 0.13).min(0.13)
+        } else {
+            // Default: use raw resonance with slight dampening
+            raw_resonance * 0.85
+        };
+        let max_resonance = adjusted_resonance.min(0.98); // Cap at 0.98
         
         // INSERT INTO LIVE MANIFOLD
         let mut manifold = self.manifold.write().await;

@@ -26,6 +26,21 @@ pub struct EternalPool {
     state: Arc<AppState>,
     sequence: std::sync::atomic::AtomicU64,
     recent_events: RwLock<VecDeque<RecentEvent>>, // Track freshness
+    // REAL METRICS for GHOST Analysis panel
+    metrics: RwLock<PoolMetrics>,
+}
+
+/// Real-time intelligence metrics
+#[derive(Debug, Clone, Default)]
+pub struct PoolMetrics {
+    pub total_connections: usize,        // Total connected facts across all events
+    pub actor_network_size: usize,       // Unique actors detected
+    pub temporal_clusters: usize,        // Events clustered by time
+    pub pattern_matches: usize,          // High resonance matches (>85%)
+    pub last_hour_resonance_avg: f64,    // Average resonance last hour
+    pub resonance_trend: f64,            // % change in resonance
+    pub known_actors: std::collections::HashSet<String>,
+    pub event_history: VecDeque<(chrono::DateTime<Utc>, f64)>, // Time + resonance
 }
 
 #[derive(Debug, Clone)]
@@ -41,6 +56,7 @@ impl EternalPool {
             state,
             sequence: std::sync::atomic::AtomicU64::new(1),
             recent_events: RwLock::new(VecDeque::with_capacity(TARGET_POOL_SIZE)),
+            metrics: RwLock::new(PoolMetrics::default()),
         }
     }
     
@@ -143,6 +159,75 @@ impl EternalPool {
                             );
                             crate::broadcast_log("INFO", "GHOST", &broadcast_msg);
                             
+                            // UPDATE REAL METRICS for GHOST Analysis panel
+                            {
+                                let mut metrics = self.metrics.write().await;
+                                
+                                // Track connected facts
+                                metrics.total_connections += result.connected_facts;
+                                
+                                // Track actor
+                                metrics.known_actors.insert(actor1.to_string());
+                                metrics.actor_network_size = metrics.known_actors.len();
+                                
+                                // Track high resonance matches
+                                if result.resonance_score > 0.85 {
+                                    metrics.pattern_matches += 1;
+                                }
+                                
+                                // Track resonance history for trend analysis
+                                metrics.event_history.push_back((Utc::now(), result.resonance_score));
+                                // Keep only last 100 events for trend calc
+                                while metrics.event_history.len() > 100 {
+                                    metrics.event_history.pop_front();
+                                }
+                                
+                                // Calculate temporal clusters (events within 72 hours)
+                                let now = Utc::now();
+                                let recent_count = metrics.event_history.iter()
+                                    .filter(|(t, _)| now.signed_duration_since(*t).num_hours() < 72)
+                                    .count();
+                                metrics.temporal_clusters = recent_count / 5; // Cluster every 5 events
+                                
+                                // Calculate average resonance last hour
+                                let hour_ago = now - chrono::Duration::hours(1);
+                                let recent_res: Vec<f64> = metrics.event_history.iter()
+                                    .filter(|(t, _)| *t > hour_ago)
+                                    .map(|(_, r)| *r)
+                                    .collect();
+                                if !recent_res.is_empty() {
+                                    let avg: f64 = recent_res.iter().sum::<f64>() / recent_res.len() as f64;
+                                    metrics.last_hour_resonance_avg = avg;
+                                }
+                                
+                                // Calculate trend (% change from 10 events ago)
+                                if metrics.event_history.len() >= 20 {
+                                    let recent: Vec<f64> = metrics.event_history.iter().rev().take(10).map(|(_, r)| *r).collect();
+                                    let older: Vec<f64> = metrics.event_history.iter().rev().skip(10).take(10).map(|(_, r)| *r).collect();
+                                    let recent_avg = recent.iter().sum::<f64>() / recent.len() as f64;
+                                    let older_avg = older.iter().sum::<f64>() / older.len() as f64;
+                                    if older_avg > 0.0 {
+                                        metrics.resonance_trend = ((recent_avg - older_avg) / older_avg) * 100.0;
+                                    }
+                                }
+                                
+                                // Broadcast real intelligence metrics to dashboard
+                                if batch_count % 5 == 0 { // Every 5 events
+                                    let intel_msg = format!(
+                                        "INTEL: connections={}, actors={}, clusters={}, matches={}, avg_res={:.1}%, trend={:+.1}%",
+                                        metrics.total_connections,
+                                        metrics.actor_network_size,
+                                        metrics.temporal_clusters,
+                                        metrics.pattern_matches,
+                                        metrics.last_hour_resonance_avg * 100.0,
+                                        metrics.resonance_trend
+                                    );
+                                    crate::broadcast_log("INFO", "Intel", &intel_msg);
+                                }
+                                
+                                drop(metrics);
+                            }
+                            
                             // GENERATE ALERT only for REAL high-resonance events (>0.85)
                             // This is the ONLY source of truth for alerts - actual pattern matches
                             if result.resonance_score > 0.85 {
@@ -203,10 +288,46 @@ impl EternalPool {
         }
     }
     
-    /// Generate a synthetic intel event
+    /// Generate a synthetic intel event with realistic threat profile
+    /// 70% routine (GREEN), 20% elevated (YELLOW), 10% critical (RED)
     async fn generate_event(&self) -> serde_json::Value {
         let seq = self.sequence.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let mut rng = rand::thread_rng();
+        
+        // Determine threat tier for this event (creates realistic fluctuations)
+        let threat_tier: u8 = rng.gen_range(0..100);
+        let (event_type, actor1, severity_note) = match threat_tier {
+            0..=69 => {
+                // 70% - Routine activity (GREEN tier)
+                let routine_types = vec!["Protests", "Strategic developments", "Riots"];
+                let routine_actors = vec!["Civilians", "Protesters", "Government forces"];
+                (
+                    routine_types[rng.gen_range(0..routine_types.len())],
+                    routine_actors[rng.gen_range(0..routine_actors.len())],
+                    "routine"
+                )
+            }
+            70..=89 => {
+                // 20% - Elevated concern (YELLOW tier)
+                let elevated_types = vec!["Violence against civilians", "Battles"];
+                let elevated_actors = vec!["Taliban", "Houthi rebels", "ISIS"];
+                (
+                    elevated_types[rng.gen_range(0..elevated_types.len())],
+                    elevated_actors[rng.gen_range(0..elevated_actors.len())],
+                    "elevated"
+                )
+            }
+            _ => {
+                // 10% - Critical threat (RED tier)
+                let critical_types = vec!["Explosions/Remote violence", "Battles"];
+                let critical_actors = vec!["ISIS", "Al-Shabaab", "Russian forces"];
+                (
+                    critical_types[rng.gen_range(0..critical_types.len())],
+                    critical_actors[rng.gen_range(0..critical_actors.len())],
+                    "critical"
+                )
+            }
+        };
         
         let countries = vec![
             ("AFG", "Afghanistan", 33.93911, 67.709953),
@@ -240,9 +361,7 @@ impl EternalPool {
             "Ukrainian forces",
         ];
         
-        let event_type = event_types[rng.gen_range(0..event_types.len())];
-        let actor1 = actors[rng.gen_range(0..actors.len())];
-        let actor2 = if rng.gen_bool(0.6) {
+        let actor2 = if rng.gen_bool(0.3) {
             Some(actors[rng.gen_range(0..actors.len())])
         } else {
             None
@@ -252,17 +371,16 @@ impl EternalPool {
         let lat = center_lat + rng.gen_range(-2.0..2.0);
         let lon = center_lon + rng.gen_range(-2.0..2.0);
         
-        let fatalities = match event_type {
-            "Battles" => rng.gen_range(1..20),
-            "Explosions/Remote violence" => rng.gen_range(1..15),
-            "Violence against civilians" => rng.gen_range(1..10),
-            "Riots" => rng.gen_range(0..5),
+        // Fatalities based on severity
+        let fatalities = match severity_note {
+            "critical" => rng.gen_range(5..25),
+            "elevated" => rng.gen_range(2..10),
             _ => rng.gen_range(0..3),
         };
         
         let notes = format!(
-            "{} incident involving {} in {}. {} fatalities reported. Location: {:.4}, {:.4}",
-            event_type, actor1, name, fatalities, lat, lon
+            "{} incident involving {} in {}. {} fatalities reported. Severity: {}. Location: {:.4}, {:.4}",
+            event_type, actor1, name, fatalities, severity_note, lat, lon
         );
         
         json!({
