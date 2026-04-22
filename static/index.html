@@ -200,23 +200,18 @@
             height: 100%;
         }
         /* Color zones - distinct bands like a motorcycle gauge */
-        .gauge-zone-green {
+        .gauge-zone {
             fill: none;
-            stroke: var(--green);
             stroke-width: 14;
             stroke-linecap: butt;
+            transition: opacity 0.3s ease, stroke-width 0.3s ease;
         }
-        .gauge-zone-yellow {
-            fill: none;
-            stroke: var(--yellow);
-            stroke-width: 14;
-            stroke-linecap: butt;
+        .gauge-zone.active {
+            stroke-width: 18;
+            filter: drop-shadow(0 0 8px currentColor);
         }
-        .gauge-zone-red {
-            fill: none;
-            stroke: var(--red);
-            stroke-width: 14;
-            stroke-linecap: butt;
+        .gauge-zone.inactive {
+            opacity: 0.15;
         }
         .gauge-bg {
             fill: none;
@@ -724,13 +719,13 @@
                         <path class="gauge-bg" d="M 20 80 A 60 60 0 0 1 140 80" />
                         
                         <!-- GREEN zone: 0-30% (safe) -->
-                        <path class="gauge-zone-green" d="M 20 80 A 60 60 0 0 1 50 28" />
+                        <path id="gaugeZoneGreen" class="gauge-zone" d="M 20 80 A 60 60 0 0 1 50 28" stroke="var(--green)" />
                         
                         <!-- YELLOW zone: 30-60% (caution) -->
-                        <path class="gauge-zone-yellow" d="M 50 28 A 60 60 0 0 1 110 28" />
+                        <path id="gaugeZoneYellow" class="gauge-zone" d="M 50 28 A 60 60 0 0 1 110 28" stroke="var(--yellow)" />
                         
                         <!-- RED zone: 60-100% (danger) -->
-                        <path class="gauge-zone-red" d="M 110 28 A 60 60 0 0 1 140 80" />
+                        <path id="gaugeZoneRed" class="gauge-zone" d="M 110 28 A 60 60 0 0 1 140 80" stroke="var(--red)" />
                         
                         <!-- Center pivot -->
                         <circle class="gauge-center" cx="80" cy="80" r="10" />
@@ -896,6 +891,7 @@
                 }
                 // Parse REAL intelligence metrics from server
                 if (msg.includes('INTEL:')) {
+                    console.log('[INTEL] Received:', msg);
                     const match = msg.match(/INTEL: connections=(\d+), actors=(\d+), clusters=(\d+), matches=(\d+), avg_res=([\d.]+)%, trend=([\d.+-]+)%/);
                     if (match) {
                         realMetrics.connections = parseInt(match[1]);
@@ -904,7 +900,10 @@
                         realMetrics.matches = parseInt(match[4]);
                         realMetrics.avgRes = parseFloat(match[5]);
                         realMetrics.trend = parseFloat(match[6]);
+                        console.log('[INTEL] Parsed metrics:', realMetrics);
                         addRealIntelLog();
+                    } else {
+                        console.log('[INTEL] Failed to parse message');
                     }
                 }
             };
@@ -1048,23 +1047,36 @@
             // Update status text and color based on zone
             const statusEl = document.getElementById('gaugeStatus');
             const valEl = document.getElementById('gaugeValue');
+            const greenZone = document.getElementById('gaugeZoneGreen');
+            const yellowZone = document.getElementById('gaugeZoneYellow');
+            const redZone = document.getElementById('gaugeZoneRed');
+            
+            // Reset all zones
+            greenZone.classList.remove('active', 'inactive');
+            yellowZone.classList.remove('active', 'inactive');
+            redZone.classList.remove('active', 'inactive');
             
             if (value < 30) {
                 statusEl.textContent = 'STABLE';
                 statusEl.style.color = 'var(--green)';
                 valEl.style.color = 'var(--green)';
+                greenZone.classList.add('active');
+                yellowZone.classList.add('inactive');
+                redZone.classList.add('inactive');
             } else if (value < 60) {
                 statusEl.textContent = 'ELEVATED';
                 statusEl.style.color = 'var(--yellow)';
                 valEl.style.color = 'var(--yellow)';
-            } else if (value < 80) {
-                statusEl.textContent = 'HIGH';
-                statusEl.style.color = '#ff6600'; // Orange
-                valEl.style.color = '#ff6600';
+                greenZone.classList.add('inactive');
+                yellowZone.classList.add('active');
+                redZone.classList.add('inactive');
             } else {
                 statusEl.textContent = 'CRITICAL';
                 statusEl.style.color = 'var(--red)';
                 valEl.style.color = 'var(--red)';
+                greenZone.classList.add('inactive');
+                yellowZone.classList.add('inactive');
+                redZone.classList.add('active');
             }
         }
         
@@ -1112,13 +1124,22 @@
             while (log.children.length > 8) log.removeChild(log.lastChild);
         }
         
-        // Initialize intel log with first entry
+        // Initialize intel log with first entries
         function initIntelLog() {
             const log = document.getElementById('intelLog');
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
             log.innerHTML = `
                 <div class="intel-entry">
-                    <span class="intel-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</span>
+                    <span class="intel-time">${time}</span>
                     <span class="intel-text intel-match">GHOST C2 initialized - 192-D manifold ready</span>
+                </div>
+                <div class="intel-entry">
+                    <span class="intel-time">${time}</span>
+                    <span class="intel-text intel-pattern">Loading 6,100+ baseline facts into manifold</span>
+                </div>
+                <div class="intel-entry">
+                    <span class="intel-time">${time}</span>
+                    <span class="intel-text intel-match">COMINT feed connected - awaiting events</span>
                 </div>
             `;
             intelLogStarted = true;
