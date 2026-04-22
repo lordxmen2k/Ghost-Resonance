@@ -27,6 +27,7 @@ out/
 # If you add new modules, you MUST add them to the allow list below.
 src/*
 !src/main.rs
+src/main_*.rs
 !src/autonomous.rs
 !src/feeder.rs
 !src/feeder_conceptnet.rs
@@ -52,6 +53,10 @@ src/*
 # Dashboard module - Web interface
 !src/dashboard/
 !src/bin/dashboard/
+!src/bin/dashboard.rs
+!src/bin/eternal_pool.rs
+!src/bin/manifold_core.rs
+!src/bin/stream_feeder.rs
 
 # Shared modules
 !src/lib.rs
