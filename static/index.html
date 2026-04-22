@@ -1515,42 +1515,53 @@
         
         function exportLog() {
             const eventsHtml = importantEvents.slice(0, 50).map(e => `
-                <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td>${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
+                <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td class="${e.resonance > 0.85 ? 'resonance-high' : e.resonance > 0.65 ? 'resonance-med' : 'resonance-low'}">${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
             
             const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>GHOST SITREP | CLASSIFIED</title>
             <style>@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
-            body{font-family:'Rajdhani',sans-serif;background:linear-gradient(135deg,#0a1a2e 0%,#051020 100%);color:#e0f7ff;max-width:1000px;margin:0 auto;padding:40px}
-            .header{text-align:center;border-bottom:1px solid rgba(0,212,255,0.4);padding-bottom:20px;margin-bottom:30px;position:relative}
-            .header::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.8),transparent)}
-            .header h1{font-family:'Orbitron',sans-serif;font-size:1.8rem;margin:0;color:#00d4ff;letter-spacing:4px;text-shadow:0 0 20px rgba(0,212,255,0.5)}
-            .header p{color:rgba(200,230,255,0.6);letter-spacing:2px;font-size:0.9rem;margin-top:10px}
-            .meta{display:flex;justify-content:space-between;margin:20px 0;padding:15px;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:4px}
+            /* Screen display - light futuristic theme */
+            body{font-family:'Rajdhani',sans-serif;background:#f8fafc;color:#1a2332;max-width:1000px;margin:0 auto;padding:40px}
+            .header{text-align:center;border-bottom:2px solid #00a8cc;padding-bottom:20px;margin-bottom:30px}
+            .header h1{font-family:'Orbitron',sans-serif;font-size:1.8rem;margin:0;color:#0066aa;letter-spacing:4px}
+            .header p{color:#4a5568;letter-spacing:2px;font-size:0.9rem;margin-top:10px;text-transform:uppercase}
+            .meta{display:flex;justify-content:space-between;margin:20px 0;padding:15px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px}
             .meta-item{font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:1px}
-            .meta-label{color:rgba(200,230,255,0.5);font-size:0.7rem}
-            .meta-value{color:#00d4ff}
-            table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;font-size:0.9rem;background:rgba(10,30,60,0.3);border-radius:8px;overflow:hidden}
-            th{background:rgba(0,212,255,0.15);color:#00d4ff;padding:14px;text-align:left;font-family:'Orbitron',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:2px;border-bottom:1px solid rgba(0,212,255,0.3)}
-            td{padding:12px;border-bottom:1px solid rgba(0,212,255,0.1);color:rgba(224,247,255,0.9)}
-            tr:hover{background:rgba(0,212,255,0.05)}
-            .critical{color:#ff3860;font-weight:600;text-shadow:0 0 8px rgba(255,56,96,0.4)}
-            .warning{color:#ffaa00;font-weight:600}
-            .info{color:#00ff88}
-            .resonance-high{color:#ff3860;font-weight:700}
-            .resonance-med{color:#ffaa00}
-            .resonance-low{color:#00ff88}
-            button{padding:14px 40px;font-family:'Orbitron',sans-serif;font-size:0.85rem;background:rgba(0,212,255,0.2);color:#00d4ff;border:1px solid rgba(0,212,255,0.4);border-radius:4px;cursor:pointer;letter-spacing:2px;transition:all 0.3s}
-            button:hover{background:rgba(0,212,255,0.3);box-shadow:0 0 20px rgba(0,212,255,0.3)}
-            .footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(0,212,255,0.2);text-align:center;font-size:0.75rem;color:rgba(200,230,255,0.4);letter-spacing:1px}
-            @media print{body{background:#0a1a2e!important;color:#e0f7ff!important}}</style></head>
+            .meta-label{color:#64748b;font-size:0.7rem}
+            .meta-value{color:#0066aa;font-weight:600}
+            table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;font-size:0.9rem;background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden}
+            th{background:#f1f5f9;color:#0066aa;padding:14px;text-align:left;font-family:'Orbitron',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:2px;border-bottom:2px solid #00a8cc}
+            td{padding:12px;border-bottom:1px solid #e2e8f0;color:#334155}
+            tr:nth-child(even){background:#f8fafc}
+            tr:hover{background:#e0f2fe}
+            .critical{color:#dc2626;font-weight:600}
+            .warning{color:#d97706;font-weight:600}
+            .info{color:#16a34a}
+            .resonance-high{color:#dc2626;font-weight:700}
+            .resonance-med{color:#d97706}
+            .resonance-low{color:#16a34a}
+            button{padding:14px 40px;font-family:'Orbitron',sans-serif;font-size:0.85rem;background:#0066aa;color:#fff;border:none;border-radius:4px;cursor:pointer;letter-spacing:2px}
+            button:hover{background:#005588}
+            .footer{margin-top:40px;padding-top:20px;border-top:1px solid #cbd5e1;text-align:center;font-size:0.75rem;color:#64748b;letter-spacing:1px}
+            /* PRINT STYLES - ink efficient */
+            @media print{
+                body{background:#fff!important;color:#000!important;padding:20px}
+                .header h1{color:#000}
+                .header p{color:#333}
+                th{background:#f0f0f0!important;color:#000!important;border-bottom:2px solid #333}
+                td{border-bottom:1px solid #ccc}
+                button{display:none}
+                .meta{background:#f5f5f5!important;border:1px solid #ccc}
+                .footer{color:#666}
+            }</style></head>
             <body>
             <div class="header">
                 <h1>GHOST C2 MIL-INT</h1>
-                <p>STRATEGIC INTELLIGENCE SYNTHESIS ENGINE // SITUATION REPORT</p>
+                <p>Strategic Intelligence Synthesis Engine // Situation Report</p>
             </div>
             <div class="meta">
                 <div class="meta-item"><div class="meta-label">GENERATED</div><div class="meta-value">${new Date().toLocaleString()}</div></div>
-                <div class="meta-item"><div class="meta-label">CLASSIFICATION</div><div class="meta-value" style="color:#ff3860">TOP SECRET</div></div>
+                <div class="meta-item"><div class="meta-label">CLASSIFICATION</div><div class="meta-value" style="color:#dc2626">TOP SECRET</div></div>
                 <div class="meta-item"><div class="meta-label">SYSTEM ID</div><div class="meta-value">GHOST-C2-001</div></div>
             </div>
             <table>
