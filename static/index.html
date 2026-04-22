@@ -267,12 +267,10 @@
             flex: 1.8; 
             min-height: 0;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
         }
         .feed { 
-            flex: 1;
-            min-height: 0;
+            height: 100%; 
+            max-height: 100%;
             overflow-y: auto; 
             font-size: 0.85rem;
         }
@@ -504,28 +502,14 @@
             min-height: 0;
             overflow: hidden;
             padding: 0.6rem;
-            display: flex;
-            flex-direction: column;
         }
         .intel-log { 
-            flex: 1;
-            min-height: 0;
+            height: 100%; 
             overflow-y: auto; 
             font-size: 0.75rem;
             font-family: 'Rajdhani', monospace;
             font-weight: 500;
             letter-spacing: 0.5px;
-            scroll-behavior: smooth;
-        }
-        .intel-log::-webkit-scrollbar {
-            width: 4px;
-        }
-        .intel-log::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .intel-log::-webkit-scrollbar-thumb {
-            background: rgba(0, 212, 255, 0.3);
-            border-radius: 2px;
         }
         .intel-entry { 
             padding: 0.25rem 0; 
@@ -1841,12 +1825,8 @@
         }
         
         function addToLog(type, title, details, res) {
-            // Add new event to BEGINNING of array (newest first)
             importantEvents.unshift({ time: new Date(), type, title, details, resonance: res });
-            // Keep only last 100 events to prevent memory bloat
-            if (importantEvents.length > 100) {
-                importantEvents = importantEvents.slice(0, 100);
-            }
+            if (importantEvents.length > 100) importantEvents = importantEvents.slice(0, 100);
             
             const log = document.getElementById('eventLog');
             if (log.children.length === 1 && log.children[0].textContent.includes('No events')) {
@@ -1876,7 +1856,7 @@
         }
         
         function exportLog() {
-            // importantEvents now has newest first (unshift), so take first 50
+            // importantEvents has newest first (unshift), slice gets 50 most recent
             const eventsHtml = importantEvents.slice(0, 50).map(e => `
                 <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td class="${e.resonance > 0.85 ? 'resonance-high' : e.resonance > 0.65 ? 'resonance-med' : 'resonance-low'}">${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
