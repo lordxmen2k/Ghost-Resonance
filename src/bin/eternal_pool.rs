@@ -19,7 +19,7 @@ use crate::manifold_core::{LiveManifold, encode_text};
 const TARGET_POOL_SIZE: usize = 5_000;      // Target recent events to maintain
 const REFRESH_THRESHOLD: usize = 1_000;     // Refresh when below this many fresh events
 const MAX_AGE_SECONDS: i64 = 300;           // Events older than 5 min are "stale"
-const GENERATION_RATE_MS: u64 = 800;        // New event every 800ms
+const GENERATION_RATE_MS: u64 = 2000;       // New event every 2 seconds (watchable pace)
 
 /// Eternal Pool Manager - self-monitoring and self-refreshing
 pub struct EternalPool {
@@ -212,7 +212,19 @@ impl EternalPool {
                                 }
                                 
                                 // Broadcast real intelligence metrics to dashboard
-                                if batch_count % 5 == 0 { // Every 5 events
+                                // Paced to prevent UI cascade - only every 10 seconds max
+                                static mut LAST_INTEL_BROADCAST: Option<std::time::Instant> = None;
+                                let should_broadcast_intel = unsafe {
+                                    if let Some(last) = LAST_INTEL_BROADCAST {
+                                        last.elapsed().as_secs() >= 10
+                                    } else {
+                                        true
+                                    }
+                                };
+                                
+                                if should_broadcast_intel && batch_count % 5 == 0 {
+                                    unsafe { LAST_INTEL_BROADCAST = Some(std::time::Instant::now()); }
+                                    
                                     let intel_msg = format!(
                                         "INTEL: connections={}, actors={}, clusters={}, matches={}, avg_res={:.1}%, trend={:+.1}%",
                                         metrics.total_connections,
@@ -226,16 +238,19 @@ impl EternalPool {
                                     
                                     // GENERATE INTELLIGENCE INSIGHTS from real manifold data
                                     // Uses actual connected_facts from resonance calculation
-                                    Self::generate_intelligence_insights(
-                                        &metrics,
-                                        event_type,
-                                        actor1,
-                                        location,
-                                        country,
-                                        result.resonance_score,
-                                        result.connected_facts,  // REAL connections from manifold
-                                        result.fact_index
-                                    ).await;
+                                    // Only for significant events (>75% resonance) to reduce noise
+                                    if result.resonance_score > 0.75 {
+                                        Self::generate_intelligence_insights(
+                                            &metrics,
+                                            event_type,
+                                            actor1,
+                                            location,
+                                            country,
+                                            result.resonance_score,
+                                            result.connected_facts,  // REAL connections from manifold
+                                            result.fact_index
+                                        ).await;
+                                    }
                                 }
                                 
                                 drop(metrics);
@@ -467,14 +482,16 @@ impl EternalPool {
         use rand::seq::SliceRandom;
         let mut rng = rand::thread_rng();
         
-        // Generate insights frequently for high-value events, occasionally for routine
-        // High resonance (>0.85) always generates insights, routine is probabilistic
-        let should_generate = if resonance > 0.85 {
-            true  // Always analyze critical events
+        // Generate insights sparingly - human must be able to consume the information
+        // Only significant events get displayed to prevent UI cascade
+        let should_generate = if resonance > 0.90 {
+            rng.gen_bool(0.8)   // 80% chance for critical (>90%)
+        } else if resonance > 0.80 {
+            rng.gen_bool(0.4)   // 40% chance for high (>80%)
         } else if resonance > 0.70 {
-            rng.gen_bool(0.7)  // 70% chance for elevated events
+            rng.gen_bool(0.15)  // 15% chance for elevated (>70%)
         } else {
-            rng.gen_bool(0.2)  // 20% chance for routine events
+            false               // Never display routine events in analysis log
         };
         
         if !should_generate {
