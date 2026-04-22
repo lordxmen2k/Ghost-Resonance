@@ -56,6 +56,34 @@ curl -sSL https://install.ghost-milint.io/check.sh | bash
 
 ---
 
+## Phase 0: One-Click Demo (Fastest Way to See GHOST)
+
+Before installation, you can see GHOST in action immediately:
+
+```bash
+# Clone repository
+git clone https://github.com/lordxmen2k/ghost-milint.git
+cd ghost-milint
+
+# Build dashboard (takes 5-10 minutes)
+cargo build --release --bin dashboard
+
+# Start server
+./target/release/dashboard
+
+# Open browser to: http://localhost:8080/static/demo_landing.html
+# Click "INITIALIZE GHOST" for 45-second live demonstration
+```
+
+**What the demo shows:**
+- Real manifold data loading (1.2M facts)
+- Live spatial query with Haversine calculations
+- Actual dream synthesis generating emergent threats
+- C2 audit chain verification
+- Auto-redirect to full 5-tab dashboard
+
+---
+
 ## Phase 1: Repository Setup
 
 ### Step 1.1: Clone Repository
@@ -71,7 +99,7 @@ cd ghost-milint
 
 # Verify structure
 ls -la
-# Should see: src/, Cargo.toml, config/, docs/, data/
+# Should see: src/, Cargo.toml, config/, docs/, data/, static/
 ```
 
 ### Step 1.2: Initialize Environment
@@ -97,18 +125,51 @@ EOF
 ### Step 1.3: Build System
 
 ```bash
-# Build release binary (takes 5-10 minutes)
-cargo build --release --bin milint
+# Build all binaries (takes 5-10 minutes)
+cargo build --release --bin milint --bin dashboard
 
-# Verify build
+# Verify builds
 ./target/release/milint --version
-# Output: milint 1.0.0
+./target/release/dashboard --version
 
 # Run tests
 cargo test --release
 
 # Expected: test result: ok. 42 passed; 0 failed
 ```
+
+---
+
+## Phase 1.5: Try the One-Click Demo
+
+Before ingesting your own data, experience GHOST with the automated demo:
+
+```bash
+# Start dashboard server
+./target/release/dashboard
+
+# In your browser, open:
+# http://localhost:8080/static/demo_landing.html
+```
+
+**The 45-Second Demo Sequence:**
+
+| Time | Phase | What Happens |
+|------|-------|--------------|
+| 0s | Initialize | Click "INITIALIZE GHOST" button |
+| 0-5s | Phase 1 | Loads 1.2M facts from manifold (real data) |
+| 5-15s | Phase 2 | Executes spatial query with Haversine math |
+| 15-30s | Phase 3 | Performs vector interference synthesis |
+| 30-45s | Phase 4 | Verifies C2 audit chain (SHA-256) |
+| 45s | Complete | Auto-redirects to full dashboard |
+
+**Security Note:** Demo sessions auto-terminate after 10 minutes.
+
+---
+
+### Alternative: Skip to Full Dashboard
+
+If you want to skip the demo and go straight to the dashboard:
 
 ---
 

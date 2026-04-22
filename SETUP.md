@@ -474,6 +474,41 @@ cat consciousness.json | jq '.[] | select(.state == "QUESTIONING")'
 
 **Note:** The autonomous process can run alongside `ghost.exe`, but they share `manifold.json`. The system handles concurrent access safely.
 
+## GHOST MIL-INT: Quick Start
+
+### Step 1: Clone and Build
+
+```bash
+git clone https://github.com/lordxmen2k/ghost-milint.git
+cd ghost-milint
+cargo build --release --bin milint --bin dashboard
+```
+
+### Step 2: Run One-Click Demo
+
+```bash
+# Start the dashboard server
+./target/release/dashboard
+
+# Open browser to:
+# http://localhost:8080/static/demo_landing.html
+
+# Click "INITIALIZE GHOST" and watch the 45-second live demo
+```
+
+### Step 3: Access Full Dashboard
+
+After the demo completes, you'll be redirected to:
+```
+http://localhost:8080/static/dashboard_v2.html
+```
+
+Login with:
+- Username: `vc_evaluator`
+- Password: `vc_demo_2026`
+
+---
+
 ## GHOST Chess: Dual-Process Mode with Stockfish Critic
 
 GHOST Chess supports a **dual-process architecture** that combines GHOST's intuitive pattern recognition with Stockfish's tactical verification—creating "Artificial Intuition" with analytical oversight.
