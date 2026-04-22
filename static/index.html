@@ -1518,21 +1518,47 @@
                 <tr><td>${e.time.toLocaleTimeString()}</td><td class="${e.type.toLowerCase()}">${e.type}</td><td>${e.title}</td><td>${e.details}</td><td>${e.resonance ? (e.resonance * 100).toFixed(1) + '%' : '-'}</td></tr>
             `).join('');
             
-            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>INTEL BRIEFING</title>
-            <style>@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Special+Elite&display=swap');
-            body{font-family:'Courier Prime',monospace;background:#f5f0e6;color:#2c2416;max-width:900px;margin:0 auto;padding:40px}
-            .header{text-align:center;border-bottom:3px double #8b0000;padding-bottom:20px;margin-bottom:30px}
-            .header h1{font-family:'Special Elite',cursive;font-size:2rem;margin:0}
-            table{width:100%;border-collapse:collapse;margin:20px 0;font-size:0.9rem}
-            th{background:#2c2416;color:#f5f0e6;padding:12px;text-align:left}
-            td{padding:10px;border-bottom:1px solid #c4b5a0}
-            .critical{color:#8b0000;font-weight:bold}.warning{color:#b8860b;font-weight:bold}
-            button{padding:12px 30px;font-family:'Special Elite',cursive;font-size:1rem;background:#2c2416;color:#f5f0e6;border:none;cursor:pointer}</style></head>
-            <body><div class="header"><h1>GHOST MILITARY INTELLIGENCE</h1><p>CLASSIFIED DOCUMENT - TOP SECRET</p></div>
-            <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
-            <table><thead><tr><th>Time</th><th>Level</th><th>Event</th><th>Details</th><th>Resonance</th></tr></thead>
-            <tbody>${eventsHtml}</tbody></table>
-            <div style="text-align:center;margin-top:30px"><button onclick="window.print()">PRINT / SAVE PDF</button></div>
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>GHOST SITREP | CLASSIFIED</title>
+            <style>@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+            body{font-family:'Rajdhani',sans-serif;background:linear-gradient(135deg,#0a1a2e 0%,#051020 100%);color:#e0f7ff;max-width:1000px;margin:0 auto;padding:40px}
+            .header{text-align:center;border-bottom:1px solid rgba(0,212,255,0.4);padding-bottom:20px;margin-bottom:30px;position:relative}
+            .header::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,0.8),transparent)}
+            .header h1{font-family:'Orbitron',sans-serif;font-size:1.8rem;margin:0;color:#00d4ff;letter-spacing:4px;text-shadow:0 0 20px rgba(0,212,255,0.5)}
+            .header p{color:rgba(200,230,255,0.6);letter-spacing:2px;font-size:0.9rem;margin-top:10px}
+            .meta{display:flex;justify-content:space-between;margin:20px 0;padding:15px;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:4px}
+            .meta-item{font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:1px}
+            .meta-label{color:rgba(200,230,255,0.5);font-size:0.7rem}
+            .meta-value{color:#00d4ff}
+            table{width:100%;border-collapse:separate;border-spacing:0;margin:20px 0;font-size:0.9rem;background:rgba(10,30,60,0.3);border-radius:8px;overflow:hidden}
+            th{background:rgba(0,212,255,0.15);color:#00d4ff;padding:14px;text-align:left;font-family:'Orbitron',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:2px;border-bottom:1px solid rgba(0,212,255,0.3)}
+            td{padding:12px;border-bottom:1px solid rgba(0,212,255,0.1);color:rgba(224,247,255,0.9)}
+            tr:hover{background:rgba(0,212,255,0.05)}
+            .critical{color:#ff3860;font-weight:600;text-shadow:0 0 8px rgba(255,56,96,0.4)}
+            .warning{color:#ffaa00;font-weight:600}
+            .info{color:#00ff88}
+            .resonance-high{color:#ff3860;font-weight:700}
+            .resonance-med{color:#ffaa00}
+            .resonance-low{color:#00ff88}
+            button{padding:14px 40px;font-family:'Orbitron',sans-serif;font-size:0.85rem;background:rgba(0,212,255,0.2);color:#00d4ff;border:1px solid rgba(0,212,255,0.4);border-radius:4px;cursor:pointer;letter-spacing:2px;transition:all 0.3s}
+            button:hover{background:rgba(0,212,255,0.3);box-shadow:0 0 20px rgba(0,212,255,0.3)}
+            .footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(0,212,255,0.2);text-align:center;font-size:0.75rem;color:rgba(200,230,255,0.4);letter-spacing:1px}
+            @media print{body{background:#0a1a2e!important;color:#e0f7ff!important}}</style></head>
+            <body>
+            <div class="header">
+                <h1>GHOST C2 MIL-INT</h1>
+                <p>STRATEGIC INTELLIGENCE SYNTHESIS ENGINE // SITUATION REPORT</p>
+            </div>
+            <div class="meta">
+                <div class="meta-item"><div class="meta-label">GENERATED</div><div class="meta-value">${new Date().toLocaleString()}</div></div>
+                <div class="meta-item"><div class="meta-label">CLASSIFICATION</div><div class="meta-value" style="color:#ff3860">TOP SECRET</div></div>
+                <div class="meta-item"><div class="meta-label">SYSTEM ID</div><div class="meta-value">GHOST-C2-001</div></div>
+            </div>
+            <table>
+                <thead><tr><th>TIME</th><th>LEVEL</th><th>EVENT</th><th>DETAILS</th><th>RESONANCE</th></tr></thead>
+                <tbody>${eventsHtml}</tbody>
+            </table>
+            <div style="text-align:center;margin-top:30px"><button onclick="window.print()">EXPORT PDF / PRINT</button></div>
+            <div class="footer">GHOST STRATEGIC INTELLIGENCE SYNTHESIS ENGINE // TICO INTERNET LLC // 2026</div>
             </body></html>`;
             
             const win = window.open('', '_blank');
