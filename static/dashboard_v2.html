@@ -1457,6 +1457,49 @@
         }
         
         // ============================================
+        // REAL-TIME SYSTEM STATS (FETCH FROM LIVE API)
+        // ============================================
+        
+        async function fetchRealSystemStats() {
+            try {
+                const response = await fetch('/api/v1/system/stats');
+                if (!response.ok) throw new Error('Failed to fetch stats');
+                const data = await response.json();
+                
+                // Update header stats with REAL data
+                document.getElementById('cycleCount').textContent = 
+                    data.consciousness.current_cycle.toLocaleString();
+                document.getElementById('manifoldSize').textContent = 
+                    data.manifold.total_facts >= 1_000_000 
+                        ? (data.manifold.total_facts / 1_000_000).toFixed(1) + 'M'
+                        : data.manifold.total_facts.toLocaleString();
+                document.getElementById('spatialResonance').textContent = 
+                    data.manifold.average_stability.toFixed(2);
+                
+                // Update ghost status
+                const ghostStatus = document.getElementById('ghostStatus');
+                if (ghostStatus) {
+                    ghostStatus.textContent = data.consciousness.state;
+                }
+                
+                // Log to console for debugging
+                console.log('[GHOST] Real stats:', {
+                    cycle: data.consciousness.current_cycle,
+                    facts: data.manifold.total_facts,
+                    fresh: data.eternal_pool.fresh_events,
+                    state: data.consciousness.state
+                });
+                
+            } catch (err) {
+                console.error('[GHOST] Failed to fetch stats:', err);
+            }
+        }
+        
+        // Fetch stats immediately and then every 2 seconds
+        fetchRealSystemStats();
+        setInterval(fetchRealSystemStats, 2000);
+        
+        // ============================================
         // ACTIONABLE BUTTON FUNCTIONALITY
         // ============================================
         

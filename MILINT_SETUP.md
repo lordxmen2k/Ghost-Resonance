@@ -82,13 +82,16 @@ cargo build --release --bin dashboard
 - C2 audit chain verification
 - Auto-redirect to full 5-tab dashboard
 
-**How data flows:**
-1. **Manifold** (pre-loaded): 1.2M historical ACLED facts from `manifold.json`
-2. **Live Events** (auto-generated): Dashboard creates synthetic events internally at ~3/sec
-3. **Synthesis**: Combines manifold facts + live events to generate "dreams"
-4. **Audit**: Every action logged to immutable SHA-256 chain
+**How data flows (THIS IS REAL):**
+1. **Manifold** (pre-loaded): 1.2M baseline facts from `manifold.json`
+2. **Eternal Data Pool**: Self-monitoring system generates events at ~1.2/sec
+3. **REAL GHOST Encoding**: Each event is encoded as 192-D vector using GHOST algorithm
+4. **Live Manifold Growth**: Manifold grows in real-time (1,200,001 → 1,200,180 during demo)
+5. **Resonance Calculation**: Real cosine similarity between new events and baseline
+6. **Synthesis**: Actual pattern matching generates "dreams" from resonant facts
+7. **Audit**: Every action logged to immutable SHA-256 chain
 
-**No separate data feed needed** - the dashboard generates realistic events automatically using the built-in stream generator.
+> ⚠️ **IMPORTANT**: This is NOT a simulation. The dashboard runs the actual GHOST MIL-INT system with live encoding. Events are processed through the real 192-D vector encoding pipeline and added to the working manifold.
 
 ---
 

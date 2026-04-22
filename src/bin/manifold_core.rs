@@ -83,7 +83,7 @@ impl Fact {
 /// Live Manifold - holds all facts in memory
 pub struct LiveManifold {
     pub facts: Vec<Fact>,
-    modified: bool,
+    pub modified: bool,
     last_save: std::time::Instant,
 }
 
