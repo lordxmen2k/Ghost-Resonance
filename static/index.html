@@ -545,16 +545,15 @@
         .intel-text { 
             color: var(--text);
             flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 0.4em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .intel-emoji {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 1.5em;
-            min-width: 1.5em;
+            display: inline-block;
+            width: 1.6em;
+            min-width: 1.6em;
+            text-align: center;
             height: 1.2em;
             font-size: 1em;
             line-height: 1;
