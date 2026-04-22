@@ -545,19 +545,19 @@
         .intel-text { 
             color: var(--text);
             flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
         }
         .intel-emoji {
-            display: inline-block;
-            width: 1.6em;
-            min-width: 1.6em;
-            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.5em;
+            min-width: 1.5em;
             height: 1.2em;
             font-size: 1em;
             line-height: 1;
-            text-align: center;
             flex-shrink: 0;
         }
         .intel-match { color: var(--green); }
