@@ -535,15 +535,19 @@
         }
         .intel-emoji {
             display: inline-flex;
+            width: 1.4em;
+            min-width: 1.4em;
+            text-align: center;
             align-items: center;
             justify-content: center;
-            width: 1.5em;
-            min-width: 1.5em;
-            height: 1.2em;
-            font-size: 1em;
+            vertical-align: middle;
             line-height: 1;
-            text-align: center;
             flex-shrink: 0;
+        }
+        .intel-text {
+            display: flex;
+            align-items: center;
+            gap: 0.3em;
         }
         .intel-match { color: var(--green); }
         .intel-pattern { color: var(--yellow); }
@@ -1708,14 +1712,24 @@
             const entry = document.createElement('div');
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
             
-            // Extract emoji (handle variation selectors and ZWJ sequences)
-            const emojiRegex = /^(?:[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]\uFE0F?(?:\u200D[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]\uFE0F?)*)/u;
-            const emojiMatch = intelText.match(emojiRegex);
+            // Extract emoji using Intl.Segmenter for proper grapheme cluster handling
+            // This correctly handles variation selectors (🕸️), ZWJ sequences, skin tones
             let emojiHtml = '';
             let textContent = intelText;
-            if (emojiMatch && emojiMatch[0].length > 0) {
-                emojiHtml = '<span class="intel-emoji">' + emojiMatch[0] + '</span>';
-                textContent = intelText.substring(emojiMatch[0].length).trim();
+            
+            const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+            const segments = Array.from(segmenter.segment(intelText));
+            
+            if (segments.length > 0) {
+                const firstSegment = segments[0].segment;
+                // Check if first segment is actually an emoji
+                const isEmoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}/u.test(firstSegment);
+                
+                if (isEmoji) {
+                    emojiHtml = '<span class="intel-emoji">' + firstSegment + '</span>';
+                    // Get remaining text after the emoji (slice by segment length)
+                    textContent = intelText.slice(firstSegment.length).trim();
+                }
             }
             
             entry.className = entryClass;
@@ -1748,14 +1762,21 @@
                 typeClass = 'analysis-network';
             }
             
-            // Extract emoji (handle variation selectors and ZWJ sequences)
-            const emojiRegex = /^(?:[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]\uFE0F?(?:\u200D[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]\uFE0F?)*)/u;
-            const emojiMatch = msg.match(emojiRegex);
+            // Extract emoji using Intl.Segmenter for proper grapheme cluster handling
             let emojiHtml = '';
             let textContent = msg;
-            if (emojiMatch && emojiMatch[0].length > 0) {
-                emojiHtml = '<span class="intel-emoji">' + emojiMatch[0] + '</span>';
-                textContent = msg.substring(emojiMatch[0].length).trim();
+            
+            const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+            const segments = Array.from(segmenter.segment(msg));
+            
+            if (segments.length > 0) {
+                const firstSegment = segments[0].segment;
+                const isEmoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}/u.test(firstSegment);
+                
+                if (isEmoji) {
+                    emojiHtml = '<span class="intel-emoji">' + firstSegment + '</span>';
+                    textContent = msg.slice(firstSegment.length).trim();
+                }
             }
             
             entry.className = entryClass;
