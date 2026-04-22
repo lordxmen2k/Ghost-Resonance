@@ -470,8 +470,8 @@
         <div class="login-box">
             <h2><i class="fas fa-shield-alt"></i> GHOST C2</h2>
             <p style="color: var(--dim); margin-bottom: 1.5rem;">CLASSIFIED - COMMAND AUTHENTICATION REQUIRED</p>
-            <input type="text" id="username" placeholder="Username" value="vc_evaluator">
-            <input type="password" id="password" placeholder="Password" value="vc_demo_2026">
+            <input type="text" id="username" placeholder="Username" value="vc_evaluator" autocomplete="username">
+            <input type="password" id="password" placeholder="Password" value="vc_demo_2026" autocomplete="current-password">
             <button onclick="login()"><i class="fas fa-lock"></i> AUTHENTICATE</button>
         </div>
     </div>
@@ -1012,6 +1012,7 @@
         // GHOST Predictive Gauge state
         let ghostPredictiveThreat = 0; // 0-100% based on AI analysis
         let intelLogStarted = false;
+        let lastIntelLog = ''; // Deduplication
         
         function updateGhost(state, cycleNum) {
             const states = ghostStates[state] || ['Analyzing...'];
@@ -1082,7 +1083,12 @@
         
         // Add REAL intelligence log from server metrics
         function addRealIntelLog() {
+            console.log('[INTEL] addRealIntelLog called with metrics:', realMetrics);
             const log = document.getElementById('intelLog');
+            if (!log) {
+                console.error('[INTEL] intelLog element not found!');
+                return;
+            }
             if (log.children.length === 1 && log.children[0].textContent.includes('Waiting')) {
                 log.innerHTML = '';
             }
@@ -1112,6 +1118,15 @@
                 type = 'match';
             }
             
+            // Deduplication - skip if same as last entry
+            if (intelText === lastIntelLog) {
+                console.log('[INTEL] Skipping duplicate:', intelText);
+                return;
+            }
+            lastIntelLog = intelText;
+            
+            console.log('[INTEL] Generated text:', intelText, 'type:', type);
+            
             const entry = document.createElement('div');
             entry.className = 'intel-entry';
             const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
@@ -1122,7 +1137,10 @@
             `;
             log.insertBefore(entry, log.firstChild);
             while (log.children.length > 8) log.removeChild(log.lastChild);
+            console.log('[INTEL] Entry added to log');
         }
+        
+
         
         // Initialize intel log with first entries
         function initIntelLog() {
