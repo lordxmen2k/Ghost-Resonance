@@ -25,6 +25,7 @@ mod dashboard {
     pub mod api;
     pub mod websocket;
     pub mod audit;
+    pub mod db;
 }
 
 // REAL GHOST Manifold Core - this is NOT a simulation
@@ -34,16 +35,17 @@ pub mod eternal_pool;
 use dashboard::auth::AuthManager;
 use dashboard::api::DashboardState;
 use dashboard::audit::AuditLogger;
-use manifold_core::{LiveManifold, EventProcessor, ProcessedResult};
+use dashboard::db::{GhostDbAsync, Fact};
+use manifold_core::{EventProcessor, ProcessedResult, encode_text};
 
 /// Global application state
 pub struct AppState {
     pub auth_manager: AuthManager,
     pub dashboard_state: Arc<RwLock<DashboardState>>,
     pub audit_logger: Arc<RwLock<AuditLogger>>,
-    pub manifold_path: String,
-    // REAL GHOST Manifold - live in-memory knowledge graph
-    pub live_manifold: Arc<RwLock<LiveManifold>>,
+    pub db_path: String,
+    // REAL GHOST Manifold - SQLite backed
+    pub db: GhostDbAsync,
     pub event_processor: Arc<EventProcessor>,
 }
 
@@ -78,18 +80,24 @@ async fn main() {
     // Initialize application state
     let auth_manager = AuthManager::new();
     let dashboard_state = Arc::new(RwLock::new(DashboardState::new()));
-    let audit_logger = Arc::new(RwLock::new(AuditLogger::new("dashboard_audit.json")));
     
-    // Initialize REAL GHOST Live Manifold (starts empty, will load baseline)
-    let live_manifold = Arc::new(RwLock::new(LiveManifold::new()));
+    // Initialize SQLite database (creates data/ghost.db if missing)
+    // All persistence: facts, audit logs, system logs - everything in one file
+    std::fs::create_dir_all("data").ok();
+    let db = GhostDbAsync::new("data/ghost.db").expect("Failed to initialize database");
+    let fact_count = db.fact_count().await.unwrap_or(0);
+    info!("[SYSTEM] SQLite database ready: {} facts", fact_count);
+    
+    // Create a minimal manifold wrapper for compatibility
+    let live_manifold = Arc::new(RwLock::new(manifold_core::LiveManifold::new()));
     let event_processor = Arc::new(EventProcessor::new(live_manifold.clone()));
 
     let app_state = Arc::new(AppState {
         auth_manager,
         dashboard_state,
-        audit_logger,
-        manifold_path: "dashboard_manifold.json".to_string(),
-        live_manifold,
+        audit_logger: Arc::new(RwLock::new(AuditLogger::new("sqlite"))), // SQLite-backed
+        db_path: "data/ghost.db".to_string(),
+        db,
         event_processor,
     });
 
@@ -154,15 +162,16 @@ async fn main() {
         pool.run().await;
     });
     
-    // Start auto-save task - persist manifold every 60 seconds
+    // Start auto-save task - SQLite checkpoint every 60 seconds
     let state_clone = app_state.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(tokio::time::Duration::from_secs(60));
         loop {
             interval.tick().await;
-            let mut manifold = state_clone.live_manifold.write().await;
-            if let Err(e) = manifold.maybe_save(&state_clone.manifold_path) {
-                warn!("[AUTO-SAVE] Failed: {}", e);
+            if let Err(e) = state_clone.db.checkpoint().await {
+                warn!("[AUTO-SAVE] Checkpoint failed: {}", e);
+            } else {
+                debug!("[AUTO-SAVE] SQLite checkpoint completed");
             }
         }
     });
@@ -185,13 +194,14 @@ async fn main() {
 
 async fn health_check(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
     let dashboard = state.dashboard_state.read().await;
+    let fact_count = state.db.fact_count().await.unwrap_or(0);
     
     Json(HealthResponse {
         status: "operational".to_string(),
-        version: "1.0.0-milint".to_string(),
+        version: "1.0.0-milint-sqlite".to_string(),
         timestamp: Utc::now(),
         manifold_loaded: dashboard.manifold_loaded,
-        facts_count: dashboard.facts_count,
+        facts_count: fact_count,
     })
 }
 
@@ -217,37 +227,26 @@ async fn logs_websocket_handler(
 }
 
 async fn load_manifold(state: Arc<AppState>) {
-    info!("[SYSTEM] Loading intelligence manifold...");
+    info!("[SYSTEM] Loading intelligence manifold from SQLite...");
     
-    // Try to load the REAL manifold.json
-    let manifold_path = &state.manifold_path;
-    let baseline_facts = match LiveManifold::load_from_file(manifold_path) {
-        Ok(manifold) => {
-            let count = manifold.len();
-            // Move loaded facts into our live manifold
-            let mut live = state.live_manifold.write().await;
-            live.facts = manifold.facts;
-            drop(live);
-            count
-        }
-        Err(e) => {
-            warn!("[SYSTEM] Could not load {}: {}", manifold_path, e);
-            warn!("[SYSTEM] Starting with empty manifold");
-            0
-        }
-    };
+    // Load fact count from SQLite (data persists across restarts)
+    let fact_count = state.db.fact_count().await.unwrap_or(0);
+    
+    // Also load recent logs for display
+    let recent_logs = state.db.get_recent_logs(100).await.unwrap_or_default();
+    info!("[SYSTEM] Restored {} recent log entries", recent_logs.len());
     
     // Update dashboard state with REAL counts
     let mut dashboard = state.dashboard_state.write().await;
     dashboard.manifold_loaded = true;
-    dashboard.facts_count = baseline_facts;
+    dashboard.facts_count = fact_count;
     dashboard.spatial_coverage_km2 = 847.0;
     dashboard.temporal_range_days = 1892;
     dashboard.average_stability = 0.74;
     
-    info!("[SYSTEM] LIVE Manifold ready: {} baseline facts", baseline_facts);
-    info!("[SYSTEM] New events will be encoded and added in real-time");
-    broadcast_log("INFO", "Manifold", &format!("Loaded {} baseline facts", baseline_facts));
+    info!("[SYSTEM] LIVE Manifold ready: {} facts in database", fact_count);
+    info!("[SYSTEM] SQLite persistence active - data survives restarts");
+    broadcast_log("INFO", "Manifold", &format!("Database loaded: {} facts", fact_count));
     
     // Log to audit
     let mut audit = state.audit_logger.write().await;
