@@ -59,7 +59,8 @@ tracing-subscriber = { version = "0.3", optional = true }
 futures-util = { version = "0.3", optional = true }
 tower-http = { version = "0.6", features = ["fs"], optional = true }
 tokio-tungstenite = { version = "0.21", optional = true }
+rusqlite = { version = "0.32", features = ["bundled"], optional = true }
 
 [features]
 default = []
-dashboard = ["axum", "tokio", "tracing", "tracing-subscriber", "futures-util", "tower-http", "tokio-tungstenite"]
+dashboard = ["axum", "tokio", "tracing", "tracing-subscriber", "futures-util", "tower-http", "tokio-tungstenite", "rusqlite"]
