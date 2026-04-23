@@ -8,7 +8,7 @@ use tokio::time::{interval, Duration};
 use serde_json::json;
 use crate::AppState;
 
-pub async fn handle_consciousness_stream(socket: WebSocket, state: Arc<AppState>) {
+pub async fn handle_consciousness_stream(socket: WebSocket, _state: Arc<AppState>) {
     let (mut sender, _receiver) = socket.split();
     
     let mut ticker = interval(Duration::from_secs(2));
@@ -80,7 +80,7 @@ pub async fn handle_consciousness_stream(socket: WebSocket, state: Arc<AppState>
     }
 }
 
-pub async fn handle_alerts_stream(socket: WebSocket, state: Arc<AppState>) {
+pub async fn handle_alerts_stream(socket: WebSocket, _state: Arc<AppState>) {
     let (mut sender, _receiver) = socket.split();
     
     let mut ticker = interval(Duration::from_secs(5));

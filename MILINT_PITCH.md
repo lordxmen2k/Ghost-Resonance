@@ -47,6 +47,16 @@ Current military intelligence systems are **reactive, not predictive**:
 - **Automatic Alerts**: BOLO generation on high-resonance events (>85%)
 - **Exportable SITREPs**: Print-friendly intelligence briefings
 
+**Feed-Agnostic Architecture**
+GHOST is intelligence-source agnostic. The current deployment uses synthetic ACLED-format data to demonstrate full operational capability without waiting for classified data contracts or security clearances. Production deployments connect to any feed via standard APIs:
+
+```
+Current:  Synthetic Generator → GHOST Engine → Live Dashboard
+Future:   ACLED Pro / JWICS / OSINT → GHOST Engine → Live Dashboard
+```
+
+**Same 192-D encoding. Same resonance math. Same predictive alerts. Just real input data.**
+
 **Proven Performance**
 - ✅ **6,100+ facts** in active manifold
 - ✅ **Sub-millisecond** resonance queries  

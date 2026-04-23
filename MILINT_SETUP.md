@@ -474,6 +474,102 @@ EOF
 
 ### Step 6.2: Systemd Service (Linux)
 
+#### ⚠️ CRITICAL WARNING: Do NOT Copy Windows .exe to Linux
+
+**Common Mistake:** Copying `dashboard.exe` (Windows) to a Linux server causes error `203/EXEC`.
+
+**Linux requires a Linux binary.** Build on the Linux server or cross-compile with the Linux target.
+
+#### Quick Deploy for centroidai.dev
+
+**Option A: Build Directly on Server (Recommended)**
+
+```bash
+# SSH to server
+ssh user@centroidai.dev
+
+# Install Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source $HOME/.cargo/env
+
+# Clone and build
+git clone https://github.com/lordxmen2k/ghost-milint.git
+cd ghost-milint
+cargo build --release --bin dashboard --features dashboard
+
+# Install to /opt/ghost
+sudo mkdir -p /opt/ghost
+sudo cp target/release/dashboard /opt/ghost/
+sudo cp -r static /opt/ghost/
+sudo chmod +x /opt/ghost/dashboard
+
+# Verify it's a Linux binary
+file /opt/ghost/dashboard
+# Output: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), ...
+```
+
+**Option B: Build Locally, SCP to Server**
+
+```bash
+# On Linux/macOS local machine
+cargo build --release --bin dashboard --features dashboard
+
+# Copy to server
+scp target/release/dashboard user@centroidai.dev:/opt/ghost/
+scp -r static user@centroidai.dev:/opt/ghost/
+
+# SSH to server and set permissions
+ssh user@centroidai.dev "chmod +x /opt/ghost/dashboard"
+```
+
+**Option C: Cross-Compile from Windows**
+
+```bash
+# On Windows machine with Rust
+rustup target add x86_64-unknown-linux-gnu
+
+# Install a linker (e.g., from MinGW-w64 or LLVM)
+# Then build:
+cargo build --release --bin dashboard --features dashboard --target x86_64-unknown-linux-gnu
+
+# Copy the Linux binary (no .exe extension)
+scp target/x86_64-unknown-linux-gnu/release/dashboard user@centroidai.dev:/opt/ghost/
+```
+
+#### Create Systemd Service
+
+```bash
+# Create service file
+sudo tee /etc/systemd/system/ghost-milint.service << 'EOF'
+[Unit]
+Description=GHOST MIL-INT Dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ghost
+ExecStart=/opt/ghost/dashboard
+Restart=always
+RestartSec=5
+Environment=RUST_LOG=info
+Environment=PORT=8080
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Reload and start
+sudo systemctl daemon-reload
+sudo systemctl enable ghost-milint
+sudo systemctl start ghost-milint
+
+# Check status
+sudo systemctl status ghost-milint
+sudo journalctl -u ghost-milint -f
+```
+
+#### Original Template (For Reference)
+
 ```bash
 # Create service file
 sudo tee /etc/systemd/system/milint.service << 'EOF'
@@ -513,6 +609,65 @@ sudo systemctl status milint
 ```
 
 ### Step 6.3: Nginx Reverse Proxy (Optional)
+
+#### For centroidai.dev
+
+```bash
+# Install nginx
+sudo apt-get install nginx
+
+# Create config for subdomain
+cat > /etc/nginx/sites-available/ghost-milint << 'EOF'
+server {
+    listen 443 ssl;
+    server_name ghost.centroidai.dev;
+    
+    ssl_certificate /etc/ssl/certs/centroidai.dev.crt;
+    ssl_certificate_key /etc/ssl/private/centroidai.dev.key;
+    
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# Redirect HTTP to HTTPS
+server {
+    listen 80;
+    server_name ghost.centroidai.dev;
+    return 301 https://$server_name$request_uri;
+}
+EOF
+
+# Enable site
+sudo ln -s /etc/nginx/sites-available/ghost-milint /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+#### Path-Based Routing (Alternative)
+
+If you prefer `centroidai.dev/ghost/` instead of a subdomain:
+
+```nginx
+location /ghost/ {
+    proxy_pass http://127.0.0.1:8080/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+```
+
+#### Original Template (For Reference)
 
 ```bash
 # Install nginx

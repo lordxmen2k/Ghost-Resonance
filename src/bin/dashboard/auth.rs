@@ -162,7 +162,7 @@ pub async fn login(
     State(state): State<Arc<AppState>>,
     Json(req): Json<LoginRequest>,
 ) -> Json<LoginResponse> {
-    let mut auth = state.auth_manager.users.clone();
+    let _auth = state.auth_manager.users.clone();
     let mut auth_manager = AuthManager::new();
     
     // In a real implementation, check password hash
@@ -190,7 +190,7 @@ pub async fn login(
 }
 
 pub async fn logout(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
 ) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "success": true,
@@ -199,7 +199,7 @@ pub async fn logout(
 }
 
 pub async fn refresh_token(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
 ) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "success": true,
@@ -209,7 +209,7 @@ pub async fn refresh_token(
 }
 
 pub async fn get_current_user(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
 ) -> Json<serde_json::Value> {
     // Demo response - in production, extract from JWT
     Json(serde_json::json!({

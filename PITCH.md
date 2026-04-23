@@ -4,6 +4,8 @@
 
 **GHOST is the first AI system that treats intelligence as physics, not statistics—using 192-dimensional complex vector geometry to develop persistent beliefs and predictive insights through holographic resonance, not probabilistic pattern matching.**
 
+**Feed-Agnostic & Production-Ready:** Currently running live on synthetic data (demonstrating full capability without security clearances). Connects to any intelligence source—ACLED, JWICS, OSINT—via standard APIs. Same engine, real data.
+
 ---
 
 ## The Problem: Statistics Can't Think

@@ -438,7 +438,162 @@ done
 
 ## Production Deployment
 
-### Systemd Service (Linux)
+### ⚠️ CRITICAL: Build on Linux, Do NOT Copy Windows .exe Files
+
+**If you see error `203/EXEC` in `systemctl status`, you copied a Windows `.exe` file to Linux.**
+
+Linux **CANNOT** run Windows `.exe` files. You must build the Linux binary directly on the server or cross-compile from Windows.
+
+---
+
+### Quick Deploy Steps for centroidai.dev
+
+#### 1. Build Release Binary (on Linux server)
+
+```bash
+# SSH to your Linux server
+ssh user@centroidai.dev
+
+# Install Rust if not already installed
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source $HOME/.cargo/env
+
+# Clone or navigate to repository
+cd ~/ghost-milint
+
+# Build the Linux binary
+cargo build --release --bin dashboard --features dashboard
+
+# Verify it's a Linux binary (NOT Windows .exe)
+file target/release/dashboard
+# Should show: ELF 64-bit LSB executable, x86-64
+```
+
+#### 2. Upload to Server (if built locally)
+
+If you built the binary locally, copy it to the server:
+
+```bash
+# From your local machine - SCP the binary and static folder
+scp target/release/dashboard user@centroidai.dev:/opt/ghost/
+scp -r static user@centroidai.dev:/opt/ghost/
+
+# If you have existing manifold data, copy it too
+# scp manifold.json dashboard_manifold.json user@centroidai.dev:/opt/ghost/
+```
+
+#### 3. SSH to Server & Setup
+
+```bash
+ssh user@centroidai.dev
+
+# Create directory and set permissions
+sudo mkdir -p /opt/ghost
+cd /opt/ghost
+
+# Set ownership (replace 'user' with your actual username)
+sudo chown -R $USER:$USER /opt/ghost
+
+# Make binary executable
+chmod +x /opt/ghost/dashboard
+```
+
+#### 4. Create Systemd Service
+
+Create `/etc/systemd/system/ghost-milint.service`:
+
+```bash
+sudo tee /etc/systemd/system/ghost-milint.service << 'EOF'
+[Unit]
+Description=GHOST MIL-INT Dashboard
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ghost
+ExecStart=/opt/ghost/dashboard
+Restart=always
+RestartSec=5
+Environment=RUST_LOG=info
+Environment=PORT=8080
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Reload and start service
+sudo systemctl daemon-reload
+sudo systemctl enable ghost-milint
+sudo systemctl start ghost-milint
+
+# Check status (should show "active (running)", NOT "activating (auto-restart)")
+sudo systemctl status ghost-milint
+```
+
+#### 5. Update Nginx Config
+
+Add to your existing nginx config for centroidai.dev:
+
+```nginx
+# Option A: Path-based routing
+location /ghost/ {
+    proxy_pass http://127.0.0.1:8080/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+
+# Option B: Subdomain (recommended)
+server {
+    listen 443 ssl;
+    server_name ghost.centroidai.dev;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+Test and reload nginx:
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+#### 6. DNS (Optional - for subdomain)
+
+If using `ghost.centroidai.dev`, add an A record pointing to your server IP.
+
+#### 7. Verify Deployment
+
+```bash
+# Check service is running
+sudo systemctl status ghost-milint
+
+# View logs
+sudo journalctl -u ghost-milint -f
+
+# Test the endpoint
+curl http://localhost:8080/api/v1/health
+```
+
+**Access:**
+- Path: `https://centroidai.dev/ghost/`
+- Subdomain: `https://ghost.centroidai.dev/`
+
+---
+
+### Alternative: Systemd Service (Original Template)
 
 ```bash
 # Create service file
