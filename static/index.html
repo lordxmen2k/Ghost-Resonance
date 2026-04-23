@@ -1478,6 +1478,7 @@
                     }
                 }
                 if (data.component === 'Analysis' && msg) {
+                    console.log('[WS] Analysis message:', msg);
                     addCinematicAnalysis(msg);
                 }
             });
