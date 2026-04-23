@@ -125,7 +125,8 @@ cargo build --release --bin milint --bin dashboard --features dashboard
 │  │  Live Growth: +5,000 events/session                              │   │
 │  │  ├─ Real-time encoding to 192-D vectors                          │   │
 │  │  ├─ Cosine similarity resonance calc                             │   │
-│  │  └─ Pruning when > 1.25M total                                   │   │
+│  │  ├─ Pruning when > 1.25M total (~3-4GB max storage)              │   │
+│  │  └─ Auto-save every 60 seconds                                   │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────┘
                                 │
