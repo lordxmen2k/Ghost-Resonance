@@ -18,6 +18,7 @@ use tokio::sync::RwLock;
 use serde::Serialize;
 use chrono::{DateTime, Utc};
 use tracing::{info, warn, debug};
+use rand::Rng;
 
 // Dashboard modules
 mod dashboard {
@@ -144,13 +145,11 @@ async fn main() {
         run_consciousness_stream(state_clone).await;
     });
     
-    // ETERNAL DATA POOL - temporarily disabled during SQLite migration
-    // TODO: Re-implement with direct SQLite storage (no manifold)
-    // let state_clone = app_state.clone();
-    // tokio::spawn(async move {
-    //     let pool = eternal_pool::EternalPool::new(state_clone);
-    //     pool.run().await;
-    // });
+    // ETERNAL DATA POOL - Generate synthetic events every 2 seconds
+    let state_clone = app_state.clone();
+    tokio::spawn(async move {
+        run_event_generator(state_clone).await;
+    });
     
     // Start auto-save task - SQLite checkpoint every 60 seconds
     let state_clone = app_state.clone();
@@ -240,6 +239,73 @@ async fn load_manifold(state: Arc<AppState>) {
     
     // Log startup to database
     let _ = state.db.log_audit("INFO", "System", &format!("Dashboard started with {} facts", fact_count)).await;
+}
+
+/// Generate synthetic ACLED events and store in SQLite
+async fn run_event_generator(state: Arc<AppState>) {
+    use tokio::time::{interval, Duration};
+    
+    let mut ticker = interval(Duration::from_secs(2));
+    let mut sequence: u64 = 1;
+    
+    let countries = ["AFG", "IRQ", "SYR", "YEM", "SOM", "UKR"];
+    let actors = ["Taliban", "Russian forces", "Al-Shabaab", "Unknown"];
+    let event_types = ["Battles", "Explosions/Remote violence", "Protests", "Riots"];
+    
+    info!("[GENERATOR] Starting synthetic event stream");
+    
+    loop {
+        ticker.tick().await;
+        
+        // Use a simple pseudo-random generator based on sequence
+        let country_idx = (sequence as usize) % countries.len();
+        let actor_idx = ((sequence as usize) * 7) % actors.len();
+        let event_idx = ((sequence as usize) * 13) % event_types.len();
+        let country = countries[country_idx];
+        let actor = actors[actor_idx];
+        let event_type = event_types[event_idx];
+        let resonance = 0.4 + ((sequence as f64) * 0.01 % 0.55); // 0.4 - 0.95
+        let fatalities = ((sequence as u32) * 3) % 20;
+        
+        let event_id = format!("{}-LIVE-{}", country, sequence);
+        let fact = dashboard::db::Fact {
+            question: format!("{}: incident by {} in {}", event_type, actor, country),
+            answer: format!("Event {} with {} fatalities", event_id, fatalities),
+            vector_re: vec![0.0; 192], // Placeholder - would be real encoding
+            vector_im: vec![0.0; 192],
+            stability: 1.0,
+            is_dream: false,
+            event_id: Some(event_id.clone()),
+            event_date: Some(Utc::now().to_rfc3339()),
+            country: Some(country.to_string()),
+            latitude: None,
+            longitude: None,
+            fatalities: Some(fatalities),
+        };
+        
+        // Store in database
+        if let Err(e) = state.db.insert_fact(fact).await {
+            warn!("[GENERATOR] Failed to insert fact: {}", e);
+        } else {
+            // Broadcast to COMINT feed
+            let msg = format!(
+                "[GHOST] Encoded {} -> fact #{}, resonance: {:.3}, total facts: {} | {}: incident by {} in {} ({})",
+                event_id, sequence, resonance, sequence, event_type, actor, country, country
+            );
+            broadcast_log("INFO", "GHOST", &msg);
+            
+            // Generate alert for high resonance
+            if resonance > 0.85 {
+                let alert_msg = format!(
+                    "ALERT: {}: incident by {} in {} (r:{:.3})",
+                    event_type, actor, country, resonance
+                );
+                broadcast_log("WARN", "Alert", &alert_msg);
+            }
+        }
+        
+        sequence += 1;
+    }
 }
 
 async fn run_consciousness_stream(state: Arc<AppState>) {
