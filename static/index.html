@@ -1426,22 +1426,25 @@
             event.target.classList.add('active');
         }
         
+        let wsReconnectTimer = null;
+        let wsConnected = false;
+        
         function connect() {
             // Initialize intel log immediately
             initIntelLog();
             
             const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
             
-            const ws = new WebSocket(`${proto}//${window.location.host}/api/v1/stream/consciousness`);
-            ws.onmessage = (e) => {
+            // Connect consciousness stream
+            connectWebSocket(`${proto}//${window.location.host}/api/v1/stream/consciousness`, (e) => {
                 const data = JSON.parse(e.data);
                 cycle = data.cycle || cycle + 1;
                 updateGhost(data.state, cycle);
                 document.getElementById('cycleNum').textContent = cycle;
-            };
+            });
             
-            const logsWs = new WebSocket(`${proto}//${window.location.host}/api/v1/stream/logs`);
-            logsWs.onmessage = (e) => {
+            // Connect logs stream
+            connectWebSocket(`${proto}//${window.location.host}/api/v1/stream/logs`, (e) => {
                 const data = JSON.parse(e.data);
                 const msg = data.message || '';
                 if (msg.includes('Encoded') && msg.includes('LIVE')) {
@@ -1450,7 +1453,6 @@
                 if (msg.includes('ALERT:')) {
                     parseAlert(msg);
                 }
-                // Parse REAL intelligence metrics from server - now with cinematic styling
                 if (msg.includes('INTEL:')) {
                     const match = msg.match(/INTEL: connections=(\d+), actors=(\d+), clusters=(\d+), matches=(\d+), avg_res=([\d.]+)%, trend=([\d.+-]+)%/);
                     if (match) {
@@ -1460,19 +1462,59 @@
                         realMetrics.matches = parseInt(match[4]);
                         realMetrics.avgRes = parseFloat(match[5]);
                         realMetrics.trend = parseFloat(match[6]);
-                        // Convert boring INTEL to cinematic display
                         addCinematicIntelLog(realMetrics);
                     }
                 }
-                // Parse CINEMATIC ANALYSIS messages from GHOST (the good stuff!)
-                // Backend sends 'component', frontend was incorrectly checking 'source'
                 if (data.component === 'Analysis' && msg) {
                     addCinematicAnalysis(msg);
                 }
-            };
+            });
             
             setInterval(fetchStats, 2000);
             fetchStats();
+        }
+        
+        function connectWebSocket(url, onMessage) {
+            let ws = new WebSocket(url);
+            
+            ws.onopen = () => {
+                console.log('[WS] Connected:', url);
+                wsConnected = true;
+                updateConnectionStatus(true);
+                // Clear dedup sets on fresh connect to allow new data
+                seenEvents.clear();
+                seenAlerts.clear();
+            };
+            
+            ws.onmessage = onMessage;
+            
+            ws.onclose = (e) => {
+                console.log('[WS] Disconnected:', url, e.code, e.reason);
+                wsConnected = false;
+                updateConnectionStatus(false);
+                // Auto-reconnect after 3 seconds
+                setTimeout(() => connectWebSocket(url, onMessage), 3000);
+            };
+            
+            ws.onerror = (err) => {
+                console.error('[WS] Error:', url, err);
+                ws.close();
+            };
+            
+            return ws;
+        }
+        
+        function updateConnectionStatus(connected) {
+            const title = document.querySelector('.header-title');
+            if (title) {
+                if (connected) {
+                    title.style.color = '';
+                    title.textContent = 'GHOST C2 MIL-INT';
+                } else {
+                    title.style.color = 'var(--red)';
+                    title.textContent = 'GHOST C2 MIL-INT [RECONNECTING...]';
+                }
+            }
         }
         
         function parseEvent(msg) {
