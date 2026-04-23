@@ -1643,8 +1643,10 @@
         function updateGhost(state, cycleNum) {
             const states = ghostStates[state] || ['Analyzing...'];
             const thought = states[Math.floor(Math.random() * states.length)];
+            // Format state name: replace underscores with spaces for display
+            const displayState = state.replace(/_/g, ' ');
             document.getElementById('mainInsight').textContent = thought;
-            document.getElementById('insightSub').textContent = `GHOST: ${state.toLowerCase()} | Cycle ${cycleNum}`;
+            document.getElementById('insightSub').textContent = `GHOST: ${displayState.toLowerCase()} | Cycle ${cycleNum}`;
             
             // Calculate GHOST Predictive Threat Level (0-100%)
             // Based on: consciousness state + recent pattern matches + resonance trend
