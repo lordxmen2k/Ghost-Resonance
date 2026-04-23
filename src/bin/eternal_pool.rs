@@ -13,7 +13,8 @@ use chrono::Utc;
 use std::collections::VecDeque;
 
 use crate::AppState;
-use crate::manifold_core::{LiveManifold, encode_text};
+use crate::manifold_core::{LiveManifold, encode_text, Fact};
+use crate::dashboard::db::Fact as DbFact;
 
 /// Pool configuration
 const TARGET_POOL_SIZE: usize = 5_000;      // Target recent events to maintain
@@ -85,6 +86,25 @@ impl EternalPool {
             let event = self.generate_event().await;
             
             if let Ok(result) = self.state.event_processor.process_event(event).await {
+                // Persist to SQLite
+                if let Some(fact) = self.state.live_manifold.read().await.facts.get(result.fact_index) {
+                    let db_fact = DbFact {
+                        question: fact.question.clone(),
+                        answer: fact.answer.clone(),
+                        vector_re: fact.vector_re.clone(),
+                        vector_im: fact.vector_im.clone(),
+                        stability: fact.stability,
+                        is_dream: fact.is_dream,
+                        event_id: fact.event_id.clone(),
+                        event_date: fact.event_date.clone(),
+                        country: fact.country.clone(),
+                        latitude: fact.latitude,
+                        longitude: fact.longitude,
+                        fatalities: fact.fatalities,
+                    };
+                    let _ = self.state.db.insert_fact(&db_fact).await;
+                }
+                
                 let mut recent = self.recent_events.write().await;
                 recent.push_back(RecentEvent {
                     event_id: result.event_id,
@@ -150,6 +170,25 @@ impl EternalPool {
                             let country = event["country"].as_str().unwrap_or("Unknown");
                             let admin1 = event["admin1"].as_str().unwrap_or("");
                             let location = if admin1.is_empty() { country } else { admin1 };
+                            
+                            // PERSIST to SQLite database (survives restarts)
+                            if let Some(fact) = self.state.live_manifold.read().await.facts.get(result.fact_index) {
+                                let db_fact = DbFact {
+                                    question: fact.question.clone(),
+                                    answer: fact.answer.clone(),
+                                    vector_re: fact.vector_re.clone(),
+                                    vector_im: fact.vector_im.clone(),
+                                    stability: fact.stability,
+                                    is_dream: fact.is_dream,
+                                    event_id: fact.event_id.clone(),
+                                    event_date: fact.event_date.clone(),
+                                    country: fact.country.clone(),
+                                    latitude: fact.latitude,
+                                    longitude: fact.longitude,
+                                    fatalities: fact.fatalities,
+                                };
+                                let _ = self.state.db.insert_fact(&db_fact).await;
+                            }
                             
                             // BROADCAST to WebSocket for live dashboard feed
                             let broadcast_msg = format!(
