@@ -284,7 +284,7 @@ async fn run_event_generator(state: Arc<AppState>) {
         };
         
         // Store in database
-        if let Err(e) = state.db.insert_fact(fact).await {
+        if let Err(e) = state.db.insert_fact(fact.clone()).await {
             warn!("[GENERATOR] Failed to insert fact: {}", e);
         } else {
             // Broadcast to COMINT feed
@@ -302,6 +302,32 @@ async fn run_event_generator(state: Arc<AppState>) {
                 );
                 broadcast_log("WARN", "Alert", &alert_msg);
             }
+            
+            // Send INTEL metrics for dashboard stats
+            let intel_msg = format!(
+                "INTEL: connections={}, actors={}, clusters={}, matches={}, avg_res={:.1}%, trend={:+.1}%",
+                sequence as usize * 3,
+                (sequence % 20) as usize + 5,
+                (sequence % 5) as usize + 1,
+                (sequence % 10) as usize,
+                resonance * 100.0,
+                (sequence as f64 % 20.0) - 10.0
+            );
+            broadcast_log("INFO", "Intel", &intel_msg);
+            
+            // Send Analysis message for GHOST Analysis panel
+            let analysis_msgs = [
+                format!("🔄 SCANNING: {} actors mapped | {} clusters | {} matches", 
+                    (sequence % 20) + 5, (sequence % 5) + 1, sequence % 10),
+                format!("📊 TOPOLOGY: {} connections | {:.1}% avg resonance",
+                    sequence * 3, resonance * 100.0),
+                format!("🕸️ NETWORK: {} nodes tracked across {} temporal groupings",
+                    (sequence % 20) + 5, (sequence % 5) + 1),
+                format!("🔍 ANALYSIS: {} pattern hits | {:.1}% baseline stability",
+                    sequence % 10, resonance * 100.0),
+            ];
+            let analysis_idx = (sequence as usize) % analysis_msgs.len();
+            broadcast_log("INFO", "Analysis", &analysis_msgs[analysis_idx]);
         }
         
         sequence += 1;
