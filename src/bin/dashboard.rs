@@ -12,7 +12,7 @@ use axum::{
     response::Json,
     extract::{State, WebSocketUpgrade},
 };
-use tower_http::services::{ServeDir, ServeFile};
+use tower_http::services::ServeDir;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use serde::Serialize;

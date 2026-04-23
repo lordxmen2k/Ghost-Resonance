@@ -203,14 +203,13 @@ pub struct PerformanceStats {
     pub memory_usage_mb: usize,
 }
 
-/// Get REAL system statistics from live manifold and eternal pool
+/// Get REAL system statistics from SQLite database
 pub async fn get_real_system_stats(State(state): State<Arc<AppState>>) -> Json<RealSystemStats> {
     let dashboard = state.dashboard_state.read().await;
-    let manifold = state.live_manifold.read().await;
     let uptime = Utc::now().signed_duration_since(dashboard.start_time);
     
-    // Calculate real metrics
-    let total_facts = manifold.len();
+    // Get real metrics from database
+    let total_facts = state.db.fact_count().await.unwrap_or(0);
     let baseline_facts = total_facts.min(1_200_000);
     let new_facts = total_facts.saturating_sub(1_200_000);
     
@@ -252,10 +251,9 @@ pub async fn get_real_system_stats(State(state): State<Arc<AppState>>) -> Json<R
 
 pub async fn get_overview(State(state): State<Arc<AppState>>) -> Json<OverviewResponse> {
     let dashboard = state.dashboard_state.read().await;
-    let manifold = state.live_manifold.read().await;
     
-    // Use REAL data from live manifold
-    let total_facts = manifold.len();
+    // Use REAL data from SQLite database
+    let total_facts = state.db.fact_count().await.unwrap_or(0);
     let new_facts = total_facts.saturating_sub(1_200_000);
     
     Json(OverviewResponse {
@@ -320,7 +318,7 @@ pub async fn get_overview(State(state): State<Arc<AppState>>) -> Json<OverviewRe
     })
 }
 
-pub async fn get_threat_matrix(State(state): State<Arc<AppState>>) -> Json<ThreatMatrix> {
+pub async fn get_threat_matrix(State(_state): State<Arc<AppState>>) -> Json<ThreatMatrix> {
     Json(ThreatMatrix {
         critical: ThreatCategory {
             ied_ambush: 0.85,
@@ -356,9 +354,8 @@ pub async fn get_active_queries(State(state): State<Arc<AppState>>) -> Json<Vec<
 
 pub async fn get_metrics(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
     let dashboard = state.dashboard_state.read().await;
-    let manifold = state.live_manifold.read().await;
     
-    let total_facts = manifold.len();
+    let total_facts = state.db.fact_count().await.unwrap_or(0);
     let new_facts = total_facts.saturating_sub(1_200_000);
     
     Json(serde_json::json!({
@@ -376,8 +373,8 @@ pub async fn get_metrics(State(state): State<Arc<AppState>>) -> Json<serde_json:
 }
 
 pub async fn submit_query(
-    State(state): State<Arc<AppState>>,
-    Json(req): Json<QueryRequest>,
+    State(_state): State<Arc<AppState>>,
+    Json(_req): Json<QueryRequest>,
 ) -> Json<serde_json::Value> {
     let query_id = format!("Q-{}", Utc::now().timestamp());
     
@@ -393,8 +390,7 @@ pub async fn get_query_status(
     State(state): State<Arc<AppState>>,
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Json<serde_json::Value> {
-    let manifold = state.live_manifold.read().await;
-    let total_facts = manifold.len();
+    let total_facts = state.db.fact_count().await.unwrap_or(0);
     
     Json(serde_json::json!({
         "query_id": id,
@@ -406,7 +402,7 @@ pub async fn get_query_status(
 }
 
 pub async fn get_query_results(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Json<QueryResult> {
     Json(QueryResult {
@@ -444,7 +440,7 @@ pub async fn get_query_results(
 }
 
 pub async fn trigger_dream(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
 ) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "dream_id": format!("D-{}", Utc::now().timestamp()),
@@ -454,7 +450,7 @@ pub async fn trigger_dream(
 }
 
 pub async fn get_dream_details(
-    State(state): State<Arc<AppState>>,
+    State(_state): State<Arc<AppState>>,
     axum::extract::Path(id): axum::extract::Path<String>,
 ) -> Json<DreamResult> {
     Json(DreamResult {

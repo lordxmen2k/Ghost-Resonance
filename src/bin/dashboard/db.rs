@@ -5,13 +5,9 @@
 
 use rusqlite::{Connection, params, OptionalExtension};
 use serde::{Serialize, Deserialize};
-use serde_json::Value;
-use tracing::{info, debug, warn};
+use tracing::{info, debug};
 use num_complex::Complex64;
 use ndarray::Array1;
-use std::f64::consts::PI;
-use std::sync::Arc;
-use tokio::sync::RwLock;
 
 pub const MANIFOLD_DIM: usize = 192;
 
@@ -261,6 +257,61 @@ impl SqliteManifold {
         Ok(())
     }
     
+    // ========== AUDIT ==========
+    
+    pub fn log_audit(&mut self, level: &str, event_type: &str, description: &str) -> Result<(), String> {
+        let prev_hash = "genesis".to_string(); // Simplified
+        let sequence = 1i64; // Simplified
+        let entry_hash = format!("hash_{}", chrono::Utc::now().timestamp());
+        
+        self.conn.execute(
+            "INSERT INTO audit (sequence, level, event_type, description, prev_hash, entry_hash)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![sequence, level, event_type, description, prev_hash, entry_hash]
+        ).map_err(|e| format!("Audit insert failed: {}", e))?;
+        
+        Ok(())
+    }
+    
+    // ========== LOGS ==========
+    
+    pub fn insert_log(&mut self, level: &str, component: &str, message: &str) -> Result<(), String> {
+        self.conn.execute(
+            "INSERT INTO logs (level, component, message) VALUES (?1, ?2, ?3)",
+            params![level, component, message]
+        ).map_err(|e| format!("Log insert failed: {}", e))?;
+        
+        Ok(())
+    }
+    
+    pub fn get_recent_logs(&self, limit: usize) -> Result<Vec<(i64, String, String, String, String)>, String> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, timestamp, level, component, message FROM logs 
+             ORDER BY timestamp DESC LIMIT ?1"
+        ).map_err(|e| format!("Prepare failed: {}", e))?;
+        
+        let logs = stmt.query_map(params![limit as i64], |row| {
+            let id: i64 = row.get(0)?;
+            let ts: String = row.get(1)?;
+            let level: String = row.get(2)?;
+            let component: String = row.get(3)?;
+            let message: String = row.get(4)?;
+            Ok((id, ts, level, component, message))
+        }).map_err(|e| format!("Query failed: {}", e))?
+          .collect::<Result<Vec<_>, _>>()
+          .map_err(|e| format!("Collect failed: {}", e))?;
+        
+        Ok(logs)
+    }
+    
+    // ========== MAINTENANCE ==========
+    
+    pub fn checkpoint(&self) -> Result<(), String> {
+        self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)", [])
+            .map_err(|e| format!("Checkpoint failed: {}", e))?;
+        Ok(())
+    }
+    
     // Helper: Convert Vec<f64> to bytes for storage
     fn vec_f64_to_bytes(vec: &[f64]) -> Vec<u8> {
         vec.iter()
@@ -372,5 +423,86 @@ impl LiveManifold {
     pub fn maybe_save(&mut self, _path: &str) -> Result<(), String> {
         self.inner.maybe_save()?;
         Ok(())
+    }
+}
+
+
+/// Async wrapper for database operations using spawn_blocking
+pub struct GhostDbAsync {
+    path: String,
+}
+
+impl GhostDbAsync {
+    pub fn new(path: &str) -> Result<Self, String> {
+        // Test connection on creation
+        let _ = SqliteManifold::new(path)?;
+        Ok(Self {
+            path: path.to_string(),
+        })
+    }
+    
+    pub async fn insert_fact(&self, fact: Fact) -> Result<i64, String> {
+        let path = self.path.clone();
+        tokio::task::spawn_blocking(move || {
+            let mut db = SqliteManifold::new(&path)?;
+            db.insert(fact)?;
+            Ok(0i64)
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn get_all_facts(&self) -> Result<Vec<(i64, Fact)>, String> {
+        let path = self.path.clone();
+        tokio::task::spawn_blocking(move || {
+            let db = SqliteManifold::new(&path)?;
+            let facts = db.get_all()?;
+            let indexed: Vec<(i64, Fact)> = facts.into_iter().enumerate().map(|(i, f)| (i as i64 + 1, f)).collect();
+            Ok(indexed)
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn fact_count(&self) -> Result<usize, String> {
+        let path = self.path.clone();
+        tokio::task::spawn_blocking(move || -> Result<usize, String> {
+            let db = SqliteManifold::new(&path)?;
+            Ok(db.len())
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn log_audit(&self, level: &str, event_type: &str, description: &str) -> Result<(), String> {
+        let path = self.path.clone();
+        let level = level.to_string();
+        let event_type = event_type.to_string();
+        let description = description.to_string();
+        tokio::task::spawn_blocking(move || {
+            let mut db = SqliteManifold::new(&path)?;
+            db.log_audit(&level, &event_type, &description)
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn insert_log(&self, level: &str, component: &str, message: &str) -> Result<(), String> {
+        let path = self.path.clone();
+        let level = level.to_string();
+        let component = component.to_string();
+        let message = message.to_string();
+        tokio::task::spawn_blocking(move || {
+            let mut db = SqliteManifold::new(&path)?;
+            db.insert_log(&level, &component, &message)
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn get_recent_logs(&self, limit: usize) -> Result<Vec<(i64, String, String, String, String)>, String> {
+        let path = self.path.clone();
+        tokio::task::spawn_blocking(move || {
+            let db = SqliteManifold::new(&path)?;
+            db.get_recent_logs(limit)
+        }).await.map_err(|_e| format!("Task failed"))?
+    }
+    
+    pub async fn checkpoint(&self) -> Result<(), String> {
+        let path = self.path.clone();
+        tokio::task::spawn_blocking(move || {
+            let db = SqliteManifold::new(&path)?;
+            db.checkpoint()
+        }).await.map_err(|_e| format!("Task failed"))?
     }
 }
