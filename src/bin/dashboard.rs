@@ -4,7 +4,7 @@
 //
 // This is a STANDALONE BINARY - separate from the main GHOST system.
 // Run with: cargo run --release --bin dashboard
-// Access at: http://localhost:8080
+// Access at: http://localhost:9090
 
 use axum::{
     routing::{get, post},
@@ -17,7 +17,7 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 use serde::Serialize;
 use chrono::{DateTime, Utc};
-use tracing::{info, warn};
+use tracing::{info, warn, debug};
 
 // Dashboard modules
 mod dashboard {
@@ -28,25 +28,20 @@ mod dashboard {
     pub mod db;
 }
 
-// REAL GHOST Manifold Core - this is NOT a simulation
-pub mod manifold_core;
-pub mod eternal_pool;
+// Event generation (temporarily disabled during SQLite migration)
+// pub mod eternal_pool;
 
 use dashboard::auth::AuthManager;
 use dashboard::api::DashboardState;
-use dashboard::audit::AuditLogger;
-use dashboard::db::{GhostDbAsync, Fact};
-use manifold_core::{EventProcessor, ProcessedResult, encode_text};
+use dashboard::db::GhostDbAsync;
 
-/// Global application state
+/// Global application state - SQLite only, no JSON
 pub struct AppState {
     pub auth_manager: AuthManager,
     pub dashboard_state: Arc<RwLock<DashboardState>>,
-    pub audit_logger: Arc<RwLock<AuditLogger>>,
     pub db_path: String,
-    // REAL GHOST Manifold - SQLite backed
+    // REAL GHOST Manifold - SQLite backed only
     pub db: GhostDbAsync,
-    pub event_processor: Arc<EventProcessor>,
 }
 
 #[derive(Serialize)]
@@ -77,7 +72,7 @@ async fn main() {
     init_log_broadcast();
     broadcast_log("INFO", "System", "GHOST MIL-INT Dashboard starting up...");
 
-    // Initialize application state
+    // Initialize application state - SQLite only, no manifold
     let auth_manager = AuthManager::new();
     let dashboard_state = Arc::new(RwLock::new(DashboardState::new()));
     
@@ -87,18 +82,12 @@ async fn main() {
     let db = GhostDbAsync::new("data/ghost.db").expect("Failed to initialize database");
     let fact_count = db.fact_count().await.unwrap_or(0);
     info!("[SYSTEM] SQLite database ready: {} facts", fact_count);
-    
-    // Create a minimal manifold wrapper for compatibility
-    let live_manifold = Arc::new(RwLock::new(manifold_core::LiveManifold::new()));
-    let event_processor = Arc::new(EventProcessor::new(live_manifold.clone()));
 
     let app_state = Arc::new(AppState {
         auth_manager,
         dashboard_state,
-        audit_logger: Arc::new(RwLock::new(AuditLogger::new("sqlite"))), // SQLite-backed
         db_path: "data/ghost.db".to_string(),
         db,
-        event_processor,
     });
 
     // Build router
@@ -155,12 +144,13 @@ async fn main() {
         run_consciousness_stream(state_clone).await;
     });
     
-    // Start ETERNAL DATA POOL - self-refreshing live encoding
-    let state_clone = app_state.clone();
-    tokio::spawn(async move {
-        let pool = eternal_pool::EternalPool::new(state_clone);
-        pool.run().await;
-    });
+    // ETERNAL DATA POOL - temporarily disabled during SQLite migration
+    // TODO: Re-implement with direct SQLite storage (no manifold)
+    // let state_clone = app_state.clone();
+    // tokio::spawn(async move {
+    //     let pool = eternal_pool::EternalPool::new(state_clone);
+    //     pool.run().await;
+    // });
     
     // Start auto-save task - SQLite checkpoint every 60 seconds
     let state_clone = app_state.clone();
@@ -177,11 +167,11 @@ async fn main() {
     });
 
     // Start server
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:9090").await.unwrap();
     info!("");
     info!("✓ Dashboard server running:");
-    info!("  - Local:   http://localhost:8080");
-    info!("  - Network: http://0.0.0.0:8080");
+    info!("  - Local:   http://localhost:9090");
+    info!("  - Network: http://0.0.0.0:9090");
     info!("");
     info!("Default credentials:");
     info!("  - vc_evaluator / vc_demo_2026  (Read-only demo access)");
@@ -248,13 +238,8 @@ async fn load_manifold(state: Arc<AppState>) {
     info!("[SYSTEM] SQLite persistence active - data survives restarts");
     broadcast_log("INFO", "Manifold", &format!("Database loaded: {} facts", fact_count));
     
-    // Log to audit
-    let mut audit = state.audit_logger.write().await;
-    audit.log_system_event(
-        "ManifoldLoaded",
-        &format!("Loaded {} baseline facts into LIVE manifold", baseline_facts),
-        "Info"
-    );
+    // Log startup to database
+    let _ = state.db.log_audit("INFO", "System", &format!("Dashboard started with {} facts", fact_count)).await;
 }
 
 async fn run_consciousness_stream(state: Arc<AppState>) {
@@ -326,8 +311,8 @@ async fn run_consciousness_stream(state: Arc<AppState>) {
         
         // Log consciousness event occasionally
         if cycle % 5 == 0 {
-            let mut audit = state.audit_logger.write().await;
-            audit.log_consciousness(cycle, consciousness_state);
+            let _ = state.db.log_audit("INFO", "Consciousness", 
+                &format!("Cycle {} entered {} state", cycle, consciousness_state)).await;
         }
     }
 }
